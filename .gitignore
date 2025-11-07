@@ -1,0 +1,10 @@
+__debug_*
+.DS_Store
+gembok
+uploads
+.env
+tmp
+clients/*
+!clients/json
+!clients/*.go
+nats-data/*

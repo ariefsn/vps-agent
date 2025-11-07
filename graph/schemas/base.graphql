@@ -1,0 +1,15 @@
+scalar Time
+scalar Map
+scalar Upload
+
+directive @protected on FIELD_DEFINITION
+
+type Query {
+  ping: String!
+}
+
+type Mutation {
+  ping: String!
+}
+
+type Subscription

@@ -1,0 +1,123 @@
+enum Period {
+  HOUR
+  DAY
+  MONTH
+  YEAR
+}
+
+type EstimatedTraffic {
+  rx: Float!
+  tx: Float!
+  total: Float!
+}
+
+type Vnstat {
+  vnstatversion: String!
+  jsonversion: String!
+  interfaces: [Interface!]!
+}
+
+type Interface {
+  name: String!
+  alias: String
+  created: Created!
+  updated: Updated!
+  traffic: Traffic!
+}
+
+type Created {
+  date: Date!
+  timestamp: Int!
+}
+
+type Updated {
+  date: Date!
+  time: TimeData!
+  timestamp: Int!
+}
+
+type Date {
+  year: Int!
+  month: Int!
+  day: Int!
+}
+
+type TimeData {
+  hour: Int!
+  minute: Int!
+}
+
+type Traffic {
+  total: Total!
+  fiveMinute: [FiveMinute!]!
+  hour: [Day!]!
+  day: [Day!]!
+  month: [Day!]!
+  top: [Day!]!
+  year: [Day!]!
+}
+
+type Total {
+  rx: Float!
+  tx: Float!
+}
+
+type FiveMinute {
+  id: Int!
+  date: Date!
+  time: TimeData!
+  timestamp: Int!
+  rx: Float!
+  tx: Float!
+}
+
+type Day {
+  id: Int
+  date: Date!
+  timestamp: Int
+  rx: Float!
+  tx: Float!
+  time: TimeData
+  averageRate: Float!
+}
+
+input VnstatInput {
+  period: Period!
+  interfaceNames: [String!]
+}
+
+input VnstatStreamInput {
+  period: Period!
+  interval: Int
+  interfaceNames: [String!]
+}
+
+type VnstatResult {
+  vnstatversion: String!
+  jsonversion: String!
+  total: Total!
+  interfaceNames: [String!]!
+  interfaces: [InterfaceResult!]!
+  estimated: EstimatedTraffic!
+}
+
+type InterfaceResult {
+  name: String!
+  total: Total!
+  average: EstimatedTraffic!
+  monthly: EstimatedTraffic!
+  traffics: [Day!]!
+}
+
+type VnstatStreamResult {
+  data: VnstatResult
+  message: String
+}
+
+extend type Subscription {
+  vnstat(input: VnstatStreamInput!): VnstatStreamResult! @protected
+}
+
+extend type Query {
+  vnstat(input: VnstatInput!): VnstatResult! @protected
+}
