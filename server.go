@@ -44,6 +44,8 @@ const (
 	HEADER_TIMESTAMP HeaderKey = "APP-TIMESTAMP"
 )
 
+var mode = ""
+
 func init() {
 	err := godotenv.Load()
 	if err != nil {
@@ -52,7 +54,8 @@ func init() {
 			"event":   "godotenv.Load",
 		})
 	}
-	err = logger.InitLogger(os.Getenv("MODE"))
+	mode = os.Getenv("MODE")
+	err = logger.InitLogger(mode)
 	if err != nil {
 		logger.Fatal(err, models.M{
 			"message": "error initializing logger",
@@ -140,13 +143,21 @@ func main() {
 	r.Use(middleware.Recoverer)
 
 	// GraphQL Resolvers Config
+	vnstat := apps.NewVnstatApp()
+	fastfetch := apps.NewFastfetchApp()
 	gqlConfig := graph.Config{
 		Resolvers: &resolvers.Resolver{
-			VnstatApp: apps.NewVnstatApp(),
+			VnstatApp:    vnstat,
+			FastfetchApp: fastfetch,
 		},
 	}
 
 	gqlConfig.Directives.Protected = func(ctx context.Context, obj interface{}, next graphql.Resolver) (interface{}, error) {
+		isDev := mode == "development"
+		if isDev {
+			return next(ctx)
+		}
+
 		token := ctx.Value(APP_TOKEN).(string)
 		timestamp := ctx.Value(APP_TIMESTAMP).(string)
 

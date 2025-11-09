@@ -1,5 +1,5 @@
 APP_NAME := vps
-VERSION ?= 1.0.0
+VERSION ?= 1.1.0
 PORT := 8080
 BUILD_DIR := build
 DIST_DIR := dist

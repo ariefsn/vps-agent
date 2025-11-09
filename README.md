@@ -8,12 +8,17 @@ Important: The environment where this service runs must have `vnstat` installed 
 - GraphQL API exposing vnStat data: totals, per-interface traffic, and estimates.
 - Query and Subscription support for periodic updates.
 - Simple HMAC-based protection for sensitive fields via a `@protected` directive.
+- Fastfetch system information and Vnstat exposed via GraphQL (query and streaming subscription).
 
 ## Prerequisites
-- Go 1.21+ (repo uses module tooling; Docker image builds against Go 1.25-alpine).
+- Go 1.25+ (repo uses module tooling; Docker image builds against Go 1.25-alpine).
 - `vnstat` installed on the target VPS or container image.
   - On Debian/Ubuntu: `sudo apt-get install vnstat`
   - On Alpine: `apk add vnstat`
+- `fastfetch` installed and accessible on PATH — used to gather detailed system information.
+  - Debian/Ubuntu: `sudo apt-get install fastfetch` (or see releases)
+  - Arch: `sudo pacman -S fastfetch`
+  - Alpine or others: install from the official repo/releases: https://github.com/fastfetch-cli/fastfetch
 - If using Docker, you can pull a prebuilt image from Docker Hub: `ariefsn/vps-agent`.
 
 ## Environment Variables
@@ -53,12 +58,21 @@ docker run --rm -p 3100:3100 \
   ariefsn/vps-agent
 ```
 
-Note: The provided Dockerfile does not install `vnstat`. Ensure `vnstat` is available where the process runs (either install it in the image or run the service on a VPS with `vnstat` installed).
+Notes:
+- The provided Dockerfile does not install `vnstat`. Ensure `vnstat` is available where the process runs (either install it in the image or run the service on a VPS with `vnstat` installed).
+- The agent also shells out to `fastfetch`. Ensure `fastfetch` is available inside the container or host environment. You may mount the binary (e.g., `/usr/bin/fastfetch`) into the container or build a custom image that installs `fastfetch`.
 
 ## GraphQL Overview
 - HTTP endpoint: `POST /graphql`
 - Playground (optional): `GET /graphui` when `PLAYGROUND=true`
 - Subscriptions: `graphql-ws` over `/graphql` (WebSocket)
+
+### Schema Highlights (Fastfetch)
+- `type FastfetchResult { ... }` including `os`, `cpu`, `gpu`, `memory`, `disk`, `localIp`, and more
+- Queries:
+  - `fastfetch: FastfetchResult! @protected`
+- Subscriptions:
+  - `fastfetch(input: FastfetchStreamInput!): FastfetchStreamResult! @protected`
 
 ### Schema Highlights
 - `enum Period { HOUR DAY MONTH YEAR }`
@@ -133,6 +147,31 @@ curl -X POST http://localhost:3100/graphql \
   }'
 ```
 
+### Example Fastfetch Query
+Request body:
+```
+query {
+  fastfetch {
+    os { prettyName version }
+    cpu { cpu vendor cores { physical logical } }
+    memory { total used }
+    disk { name filesystem mountpoint bytes { total used free } }
+    localIp { name ipv4 }
+  }
+}
+```
+
+curl example:
+```
+curl -X POST http://localhost:3100/graphql \
+  -H "Content-Type: application/json" \
+  -H "APP-TOKEN: <token>" \
+  -H "APP-TIMESTAMP: <timestamp>" \
+  --data '{
+    "query": "query{ fastfetch{ os{ prettyName version } cpu{ cpu vendor cores{ physical logical } } memory{ total used } localIp{ name ipv4 } } }"
+  }'
+```
+
 ### Example Subscription
 - Connect using `graphql-ws` and provide init payload keys `APP-TOKEN` and `APP-TIMESTAMP`.
 Subscription document:
@@ -150,6 +189,25 @@ subscription ($input: VnstatStreamInput!) {
 Variables:
 ```
 { "input": { "period": "HOUR", "interval": 60000 } }
+```
+
+### Example Fastfetch Subscription
+Subscription document:
+```
+subscription ($input: FastfetchStreamInput!) {
+  fastfetch(input: $input) {
+    data {
+      os { prettyName version }
+      cpu { cpu temperature }
+      memory { total used }
+    }
+    message
+  }
+}
+```
+Variables:
+```
+{ "input": { "interval": 60000 } }
 ```
 
 ## Development

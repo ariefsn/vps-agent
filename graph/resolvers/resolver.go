@@ -7,5 +7,6 @@ import "github.com/ariefsn/vps/models"
 // It serves as dependency injection for your app, add any dependencies you require here.
 
 type Resolver struct {
-	VnstatApp models.VnstatApp
+	VnstatApp    models.VnstatApp
+	FastfetchApp models.FastfetchApp
 }

@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/introspection"
@@ -40,6 +41,8 @@ type Config struct {
 }
 
 type ResolverRoot interface {
+	FastfetchDisk() FastfetchDiskResolver
+	FastfetchUptime() FastfetchUptimeResolver
 	Mutation() MutationResolver
 	Query() QueryResolver
 	Subscription() SubscriptionResolver
@@ -50,6 +53,12 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	CoreInfo struct {
+		Logical  func(childComplexity int) int
+		Online   func(childComplexity int) int
+		Physical func(childComplexity int) int
+	}
+
 	Created struct {
 		Date      func(childComplexity int) int
 		Timestamp func(childComplexity int) int
@@ -71,10 +80,297 @@ type ComplexityRoot struct {
 		Tx          func(childComplexity int) int
 	}
 
+	Dedicated struct {
+		Total func(childComplexity int) int
+		Used  func(childComplexity int) int
+	}
+
+	DefaultRoute struct {
+		Ipv4 func(childComplexity int) int
+	}
+
+	DiskFiles struct {
+		Total func(childComplexity int) int
+		Used  func(childComplexity int) int
+	}
+
 	EstimatedTraffic struct {
 		RX    func(childComplexity int) int
 		TX    func(childComplexity int) int
 		Total func(childComplexity int) int
+	}
+
+	Fallback struct {
+		Name   func(childComplexity int) int
+		Pretty func(childComplexity int) int
+		Size   func(childComplexity int) int
+		Styles func(childComplexity int) int
+	}
+
+	FastfetchBattery struct {
+		Capacity        func(childComplexity int) int
+		CycleCount      func(childComplexity int) int
+		ManufactureDate func(childComplexity int) int
+		Manufacturer    func(childComplexity int) int
+		ModelName       func(childComplexity int) int
+		Serial          func(childComplexity int) int
+		Status          func(childComplexity int) int
+		Technology      func(childComplexity int) int
+		Temperature     func(childComplexity int) int
+		TimeRemaining   func(childComplexity int) int
+	}
+
+	FastfetchCPU struct {
+		CPU         func(childComplexity int) int
+		CoreTypes   func(childComplexity int) int
+		Cores       func(childComplexity int) int
+		Frequency   func(childComplexity int) int
+		March       func(childComplexity int) int
+		Packages    func(childComplexity int) int
+		Temperature func(childComplexity int) int
+		Vendor      func(childComplexity int) int
+	}
+
+	FastfetchCursor struct {
+		Size  func(childComplexity int) int
+		Theme func(childComplexity int) int
+	}
+
+	FastfetchDE struct {
+		PrettyName  func(childComplexity int) int
+		ProcessName func(childComplexity int) int
+		Version     func(childComplexity int) int
+	}
+
+	FastfetchDisk struct {
+		Bytes      func(childComplexity int) int
+		CreateTime func(childComplexity int) int
+		Files      func(childComplexity int) int
+		Filesystem func(childComplexity int) int
+		MountFrom  func(childComplexity int) int
+		Mountpoint func(childComplexity int) int
+		Name       func(childComplexity int) int
+		VolumeType func(childComplexity int) int
+	}
+
+	FastfetchDisplay struct {
+		BitDepth        func(childComplexity int) int
+		HDRStatus       func(childComplexity int) int
+		ID              func(childComplexity int) int
+		ManufactureDate func(childComplexity int) int
+		Name            func(childComplexity int) int
+		Output          func(childComplexity int) int
+		Physical        func(childComplexity int) int
+		PlatformAPI     func(childComplexity int) int
+		Preferred       func(childComplexity int) int
+		Primary         func(childComplexity int) int
+		Rotation        func(childComplexity int) int
+		Scaled          func(childComplexity int) int
+		Serial          func(childComplexity int) int
+		Type            func(childComplexity int) int
+	}
+
+	FastfetchFont struct {
+		Display func(childComplexity int) int
+		Fonts   func(childComplexity int) int
+	}
+
+	FastfetchGPU struct {
+		CoreCount   func(childComplexity int) int
+		CoreUsage   func(childComplexity int) int
+		DeviceID    func(childComplexity int) int
+		Driver      func(childComplexity int) int
+		Frequency   func(childComplexity int) int
+		Index       func(childComplexity int) int
+		Memory      func(childComplexity int) int
+		Name        func(childComplexity int) int
+		PlatformAPI func(childComplexity int) int
+		Temperature func(childComplexity int) int
+		Type        func(childComplexity int) int
+		Vendor      func(childComplexity int) int
+	}
+
+	FastfetchHost struct {
+		Family  func(childComplexity int) int
+		Name    func(childComplexity int) int
+		SKU     func(childComplexity int) int
+		Serial  func(childComplexity int) int
+		UUID    func(childComplexity int) int
+		Vendor  func(childComplexity int) int
+		Version func(childComplexity int) int
+	}
+
+	FastfetchKernel struct {
+		Architecture   func(childComplexity int) int
+		DisplayVersion func(childComplexity int) int
+		Name           func(childComplexity int) int
+		PageSize       func(childComplexity int) int
+		Release        func(childComplexity int) int
+		Version        func(childComplexity int) int
+	}
+
+	FastfetchLocalIP struct {
+		DefaultRoute func(childComplexity int) int
+		Ipv4         func(childComplexity int) int
+		Name         func(childComplexity int) int
+	}
+
+	FastfetchMemory struct {
+		Total func(childComplexity int) int
+		Used  func(childComplexity int) int
+	}
+
+	FastfetchOS struct {
+		BuildID    func(childComplexity int) int
+		Codename   func(childComplexity int) int
+		ID         func(childComplexity int) int
+		IDLike     func(childComplexity int) int
+		Name       func(childComplexity int) int
+		PrettyName func(childComplexity int) int
+		Variant    func(childComplexity int) int
+		VariantID  func(childComplexity int) int
+		Version    func(childComplexity int) int
+		VersionID  func(childComplexity int) int
+	}
+
+	FastfetchPackages struct {
+		All           func(childComplexity int) int
+		AmSystem      func(childComplexity int) int
+		AmUser        func(childComplexity int) int
+		Apk           func(childComplexity int) int
+		Brew          func(childComplexity int) int
+		BrewCask      func(childComplexity int) int
+		Choco         func(childComplexity int) int
+		DPKG          func(childComplexity int) int
+		Emerge        func(childComplexity int) int
+		Eopkg         func(childComplexity int) int
+		FlatpakSystem func(childComplexity int) int
+		FlatpakUser   func(childComplexity int) int
+		GuixHome      func(childComplexity int) int
+		GuixSystem    func(childComplexity int) int
+		GuixUser      func(childComplexity int) int
+		HpkgSystem    func(childComplexity int) int
+		HpkgUser      func(childComplexity int) int
+		Linglong      func(childComplexity int) int
+		Macports      func(childComplexity int) int
+		Mport         func(childComplexity int) int
+		NixDefault    func(childComplexity int) int
+		NixSystem     func(childComplexity int) int
+		NixUser       func(childComplexity int) int
+		Opkg          func(childComplexity int) int
+		Pacman        func(childComplexity int) int
+		PacmanBranch  func(childComplexity int) int
+		Pacstall      func(childComplexity int) int
+		Paludis       func(childComplexity int) int
+		Pisi          func(childComplexity int) int
+		Pkg           func(childComplexity int) int
+		Pkgsrc        func(childComplexity int) int
+		Pkgtool       func(childComplexity int) int
+		RPM           func(childComplexity int) int
+		ScoopGlobal   func(childComplexity int) int
+		ScoopUser     func(childComplexity int) int
+		Snap          func(childComplexity int) int
+		Soar          func(childComplexity int) int
+		Sorcery       func(childComplexity int) int
+		Winget        func(childComplexity int) int
+		Xbps          func(childComplexity int) int
+	}
+
+	FastfetchPowerAdapter struct {
+		Description  func(childComplexity int) int
+		Manufacturer func(childComplexity int) int
+		ModelName    func(childComplexity int) int
+		Name         func(childComplexity int) int
+		Serial       func(childComplexity int) int
+		Watts        func(childComplexity int) int
+	}
+
+	FastfetchResult struct {
+		Battery      func(childComplexity int) int
+		CPU          func(childComplexity int) int
+		Cursor       func(childComplexity int) int
+		DE           func(childComplexity int) int
+		Disk         func(childComplexity int) int
+		Display      func(childComplexity int) int
+		Font         func(childComplexity int) int
+		GPU          func(childComplexity int) int
+		Host         func(childComplexity int) int
+		Kernel       func(childComplexity int) int
+		LocalIP      func(childComplexity int) int
+		Locale       func(childComplexity int) int
+		Memory       func(childComplexity int) int
+		OS           func(childComplexity int) int
+		Packages     func(childComplexity int) int
+		PowerAdapter func(childComplexity int) int
+		Shell        func(childComplexity int) int
+		Swap         func(childComplexity int) int
+		Terminal     func(childComplexity int) int
+		TerminalFont func(childComplexity int) int
+		Title        func(childComplexity int) int
+		Uptime       func(childComplexity int) int
+		WM           func(childComplexity int) int
+	}
+
+	FastfetchShell struct {
+		Exe         func(childComplexity int) int
+		ExeName     func(childComplexity int) int
+		ExePath     func(childComplexity int) int
+		Pid         func(childComplexity int) int
+		Ppid        func(childComplexity int) int
+		PrettyName  func(childComplexity int) int
+		ProcessName func(childComplexity int) int
+		Tty         func(childComplexity int) int
+		Version     func(childComplexity int) int
+	}
+
+	FastfetchStreamResult struct {
+		Data    func(childComplexity int) int
+		Message func(childComplexity int) int
+	}
+
+	FastfetchSwap struct {
+		Name  func(childComplexity int) int
+		Total func(childComplexity int) int
+		Used  func(childComplexity int) int
+	}
+
+	FastfetchTerminal struct {
+		Exe         func(childComplexity int) int
+		ExeName     func(childComplexity int) int
+		ExePath     func(childComplexity int) int
+		Pid         func(childComplexity int) int
+		Ppid        func(childComplexity int) int
+		PrettyName  func(childComplexity int) int
+		ProcessName func(childComplexity int) int
+		Tty         func(childComplexity int) int
+		Version     func(childComplexity int) int
+	}
+
+	FastfetchTerminalFont struct {
+		Fallback func(childComplexity int) int
+		Font     func(childComplexity int) int
+	}
+
+	FastfetchTitle struct {
+		ExePath      func(childComplexity int) int
+		FullUserName func(childComplexity int) int
+		HomeDir      func(childComplexity int) int
+		HostName     func(childComplexity int) int
+		UserName     func(childComplexity int) int
+		UserShell    func(childComplexity int) int
+	}
+
+	FastfetchUptime struct {
+		BootTime func(childComplexity int) int
+		Uptime   func(childComplexity int) int
+	}
+
+	FastfetchWM struct {
+		PluginName   func(childComplexity int) int
+		PrettyName   func(childComplexity int) int
+		ProcessName  func(childComplexity int) int
+		ProtocolName func(childComplexity int) int
+		Version      func(childComplexity int) int
 	}
 
 	FiveMinute struct {
@@ -84,6 +380,24 @@ type ComplexityRoot struct {
 		Time      func(childComplexity int) int
 		Timestamp func(childComplexity int) int
 		Tx        func(childComplexity int) int
+	}
+
+	Font struct {
+		Name   func(childComplexity int) int
+		Pretty func(childComplexity int) int
+		Size   func(childComplexity int) int
+		Styles func(childComplexity int) int
+	}
+
+	Frequency struct {
+		Base func(childComplexity int) int
+		Max  func(childComplexity int) int
+	}
+
+	GpuMemory struct {
+		Dedicated func(childComplexity int) int
+		Shared    func(childComplexity int) int
+		Type      func(childComplexity int) int
 	}
 
 	Interface struct {
@@ -102,17 +416,40 @@ type ComplexityRoot struct {
 		Traffics func(childComplexity int) int
 	}
 
+	ManufactureDate struct {
+		Week func(childComplexity int) int
+		Year func(childComplexity int) int
+	}
+
 	Mutation struct {
 		Ping func(childComplexity int) int
 	}
 
 	Query struct {
-		Ping   func(childComplexity int) int
-		Vnstat func(childComplexity int, input models.VnstatInput) int
+		Fastfetch func(childComplexity int) int
+		Ping      func(childComplexity int) int
+		Vnstat    func(childComplexity int, input models.VnstatInput) int
+	}
+
+	Resolution struct {
+		Height      func(childComplexity int) int
+		RefreshRate func(childComplexity int) int
+		Width       func(childComplexity int) int
+	}
+
+	Shared struct {
+		Total func(childComplexity int) int
+		Used  func(childComplexity int) int
+	}
+
+	Size struct {
+		Height func(childComplexity int) int
+		Width  func(childComplexity int) int
 	}
 
 	Subscription struct {
-		Vnstat func(childComplexity int, input models.VnstatStreamInput) int
+		Fastfetch func(childComplexity int, input models.FastfetchStreamInput) int
+		Vnstat    func(childComplexity int, input models.VnstatStreamInput) int
 	}
 
 	TimeData struct {
@@ -141,6 +478,13 @@ type ComplexityRoot struct {
 		Timestamp func(childComplexity int) int
 	}
 
+	Usage struct {
+		Available func(childComplexity int) int
+		Free      func(childComplexity int) int
+		Total     func(childComplexity int) int
+		Used      func(childComplexity int) int
+	}
+
 	Vnstat struct {
 		Interfaces    func(childComplexity int) int
 		JSONVersion   func(childComplexity int) int
@@ -162,14 +506,22 @@ type ComplexityRoot struct {
 	}
 }
 
+type FastfetchDiskResolver interface {
+	CreateTime(ctx context.Context, obj *models.FastfetchDisk) (*time.Time, error)
+}
+type FastfetchUptimeResolver interface {
+	BootTime(ctx context.Context, obj *models.FastfetchUptime) (*time.Time, error)
+}
 type MutationResolver interface {
 	Ping(ctx context.Context) (string, error)
 }
 type QueryResolver interface {
 	Ping(ctx context.Context) (string, error)
+	Fastfetch(ctx context.Context) (*models.FastfetchResult, error)
 	Vnstat(ctx context.Context, input models.VnstatInput) (*models.VnstatResult, error)
 }
 type SubscriptionResolver interface {
+	Fastfetch(ctx context.Context, input models.FastfetchStreamInput) (<-chan *models.FastfetchStreamResult, error)
 	Vnstat(ctx context.Context, input models.VnstatStreamInput) (<-chan *models.VnstatStreamResult, error)
 }
 
@@ -191,6 +543,27 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 	ec := executionContext{nil, e, 0, 0, nil}
 	_ = ec
 	switch typeName + "." + field {
+
+	case "CoreInfo.logical":
+		if e.complexity.CoreInfo.Logical == nil {
+			break
+		}
+
+		return e.complexity.CoreInfo.Logical(childComplexity), true
+
+	case "CoreInfo.online":
+		if e.complexity.CoreInfo.Online == nil {
+			break
+		}
+
+		return e.complexity.CoreInfo.Online(childComplexity), true
+
+	case "CoreInfo.physical":
+		if e.complexity.CoreInfo.Physical == nil {
+			break
+		}
+
+		return e.complexity.CoreInfo.Physical(childComplexity), true
 
 	case "Created.date":
 		if e.complexity.Created.Date == nil {
@@ -276,6 +649,41 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Day.Tx(childComplexity), true
 
+	case "Dedicated.total":
+		if e.complexity.Dedicated.Total == nil {
+			break
+		}
+
+		return e.complexity.Dedicated.Total(childComplexity), true
+
+	case "Dedicated.used":
+		if e.complexity.Dedicated.Used == nil {
+			break
+		}
+
+		return e.complexity.Dedicated.Used(childComplexity), true
+
+	case "DefaultRoute.ipv4":
+		if e.complexity.DefaultRoute.Ipv4 == nil {
+			break
+		}
+
+		return e.complexity.DefaultRoute.Ipv4(childComplexity), true
+
+	case "DiskFiles.total":
+		if e.complexity.DiskFiles.Total == nil {
+			break
+		}
+
+		return e.complexity.DiskFiles.Total(childComplexity), true
+
+	case "DiskFiles.used":
+		if e.complexity.DiskFiles.Used == nil {
+			break
+		}
+
+		return e.complexity.DiskFiles.Used(childComplexity), true
+
 	case "EstimatedTraffic.rx":
 		if e.complexity.EstimatedTraffic.RX == nil {
 			break
@@ -296,6 +704,1392 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.EstimatedTraffic.Total(childComplexity), true
+
+	case "Fallback.name":
+		if e.complexity.Fallback.Name == nil {
+			break
+		}
+
+		return e.complexity.Fallback.Name(childComplexity), true
+
+	case "Fallback.pretty":
+		if e.complexity.Fallback.Pretty == nil {
+			break
+		}
+
+		return e.complexity.Fallback.Pretty(childComplexity), true
+
+	case "Fallback.size":
+		if e.complexity.Fallback.Size == nil {
+			break
+		}
+
+		return e.complexity.Fallback.Size(childComplexity), true
+
+	case "Fallback.styles":
+		if e.complexity.Fallback.Styles == nil {
+			break
+		}
+
+		return e.complexity.Fallback.Styles(childComplexity), true
+
+	case "FastfetchBattery.capacity":
+		if e.complexity.FastfetchBattery.Capacity == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Capacity(childComplexity), true
+
+	case "FastfetchBattery.cycleCount":
+		if e.complexity.FastfetchBattery.CycleCount == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.CycleCount(childComplexity), true
+
+	case "FastfetchBattery.manufactureDate":
+		if e.complexity.FastfetchBattery.ManufactureDate == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.ManufactureDate(childComplexity), true
+
+	case "FastfetchBattery.manufacturer":
+		if e.complexity.FastfetchBattery.Manufacturer == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Manufacturer(childComplexity), true
+
+	case "FastfetchBattery.modelName":
+		if e.complexity.FastfetchBattery.ModelName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.ModelName(childComplexity), true
+
+	case "FastfetchBattery.serial":
+		if e.complexity.FastfetchBattery.Serial == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Serial(childComplexity), true
+
+	case "FastfetchBattery.status":
+		if e.complexity.FastfetchBattery.Status == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Status(childComplexity), true
+
+	case "FastfetchBattery.technology":
+		if e.complexity.FastfetchBattery.Technology == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Technology(childComplexity), true
+
+	case "FastfetchBattery.temperature":
+		if e.complexity.FastfetchBattery.Temperature == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.Temperature(childComplexity), true
+
+	case "FastfetchBattery.timeRemaining":
+		if e.complexity.FastfetchBattery.TimeRemaining == nil {
+			break
+		}
+
+		return e.complexity.FastfetchBattery.TimeRemaining(childComplexity), true
+
+	case "FastfetchCPU.cpu":
+		if e.complexity.FastfetchCPU.CPU == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.CPU(childComplexity), true
+
+	case "FastfetchCPU.coreTypes":
+		if e.complexity.FastfetchCPU.CoreTypes == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.CoreTypes(childComplexity), true
+
+	case "FastfetchCPU.cores":
+		if e.complexity.FastfetchCPU.Cores == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.Cores(childComplexity), true
+
+	case "FastfetchCPU.frequency":
+		if e.complexity.FastfetchCPU.Frequency == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.Frequency(childComplexity), true
+
+	case "FastfetchCPU.march":
+		if e.complexity.FastfetchCPU.March == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.March(childComplexity), true
+
+	case "FastfetchCPU.packages":
+		if e.complexity.FastfetchCPU.Packages == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.Packages(childComplexity), true
+
+	case "FastfetchCPU.temperature":
+		if e.complexity.FastfetchCPU.Temperature == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.Temperature(childComplexity), true
+
+	case "FastfetchCPU.vendor":
+		if e.complexity.FastfetchCPU.Vendor == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCPU.Vendor(childComplexity), true
+
+	case "FastfetchCursor.size":
+		if e.complexity.FastfetchCursor.Size == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCursor.Size(childComplexity), true
+
+	case "FastfetchCursor.theme":
+		if e.complexity.FastfetchCursor.Theme == nil {
+			break
+		}
+
+		return e.complexity.FastfetchCursor.Theme(childComplexity), true
+
+	case "FastfetchDE.prettyName":
+		if e.complexity.FastfetchDE.PrettyName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDE.PrettyName(childComplexity), true
+
+	case "FastfetchDE.processName":
+		if e.complexity.FastfetchDE.ProcessName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDE.ProcessName(childComplexity), true
+
+	case "FastfetchDE.version":
+		if e.complexity.FastfetchDE.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDE.Version(childComplexity), true
+
+	case "FastfetchDisk.bytes":
+		if e.complexity.FastfetchDisk.Bytes == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.Bytes(childComplexity), true
+
+	case "FastfetchDisk.createTime":
+		if e.complexity.FastfetchDisk.CreateTime == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.CreateTime(childComplexity), true
+
+	case "FastfetchDisk.files":
+		if e.complexity.FastfetchDisk.Files == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.Files(childComplexity), true
+
+	case "FastfetchDisk.filesystem":
+		if e.complexity.FastfetchDisk.Filesystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.Filesystem(childComplexity), true
+
+	case "FastfetchDisk.mountFrom":
+		if e.complexity.FastfetchDisk.MountFrom == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.MountFrom(childComplexity), true
+
+	case "FastfetchDisk.mountpoint":
+		if e.complexity.FastfetchDisk.Mountpoint == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.Mountpoint(childComplexity), true
+
+	case "FastfetchDisk.name":
+		if e.complexity.FastfetchDisk.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.Name(childComplexity), true
+
+	case "FastfetchDisk.volumeType":
+		if e.complexity.FastfetchDisk.VolumeType == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisk.VolumeType(childComplexity), true
+
+	case "FastfetchDisplay.bitDepth":
+		if e.complexity.FastfetchDisplay.BitDepth == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.BitDepth(childComplexity), true
+
+	case "FastfetchDisplay.hdrStatus":
+		if e.complexity.FastfetchDisplay.HDRStatus == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.HDRStatus(childComplexity), true
+
+	case "FastfetchDisplay.id":
+		if e.complexity.FastfetchDisplay.ID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.ID(childComplexity), true
+
+	case "FastfetchDisplay.manufactureDate":
+		if e.complexity.FastfetchDisplay.ManufactureDate == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.ManufactureDate(childComplexity), true
+
+	case "FastfetchDisplay.name":
+		if e.complexity.FastfetchDisplay.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Name(childComplexity), true
+
+	case "FastfetchDisplay.output":
+		if e.complexity.FastfetchDisplay.Output == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Output(childComplexity), true
+
+	case "FastfetchDisplay.physical":
+		if e.complexity.FastfetchDisplay.Physical == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Physical(childComplexity), true
+
+	case "FastfetchDisplay.platformApi":
+		if e.complexity.FastfetchDisplay.PlatformAPI == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.PlatformAPI(childComplexity), true
+
+	case "FastfetchDisplay.preferred":
+		if e.complexity.FastfetchDisplay.Preferred == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Preferred(childComplexity), true
+
+	case "FastfetchDisplay.primary":
+		if e.complexity.FastfetchDisplay.Primary == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Primary(childComplexity), true
+
+	case "FastfetchDisplay.rotation":
+		if e.complexity.FastfetchDisplay.Rotation == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Rotation(childComplexity), true
+
+	case "FastfetchDisplay.scaled":
+		if e.complexity.FastfetchDisplay.Scaled == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Scaled(childComplexity), true
+
+	case "FastfetchDisplay.serial":
+		if e.complexity.FastfetchDisplay.Serial == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Serial(childComplexity), true
+
+	case "FastfetchDisplay.type":
+		if e.complexity.FastfetchDisplay.Type == nil {
+			break
+		}
+
+		return e.complexity.FastfetchDisplay.Type(childComplexity), true
+
+	case "FastfetchFont.display":
+		if e.complexity.FastfetchFont.Display == nil {
+			break
+		}
+
+		return e.complexity.FastfetchFont.Display(childComplexity), true
+
+	case "FastfetchFont.fonts":
+		if e.complexity.FastfetchFont.Fonts == nil {
+			break
+		}
+
+		return e.complexity.FastfetchFont.Fonts(childComplexity), true
+
+	case "FastfetchGPU.coreCount":
+		if e.complexity.FastfetchGPU.CoreCount == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.CoreCount(childComplexity), true
+
+	case "FastfetchGPU.coreUsage":
+		if e.complexity.FastfetchGPU.CoreUsage == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.CoreUsage(childComplexity), true
+
+	case "FastfetchGPU.deviceId":
+		if e.complexity.FastfetchGPU.DeviceID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.DeviceID(childComplexity), true
+
+	case "FastfetchGPU.driver":
+		if e.complexity.FastfetchGPU.Driver == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Driver(childComplexity), true
+
+	case "FastfetchGPU.frequency":
+		if e.complexity.FastfetchGPU.Frequency == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Frequency(childComplexity), true
+
+	case "FastfetchGPU.index":
+		if e.complexity.FastfetchGPU.Index == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Index(childComplexity), true
+
+	case "FastfetchGPU.memory":
+		if e.complexity.FastfetchGPU.Memory == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Memory(childComplexity), true
+
+	case "FastfetchGPU.name":
+		if e.complexity.FastfetchGPU.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Name(childComplexity), true
+
+	case "FastfetchGPU.platformApi":
+		if e.complexity.FastfetchGPU.PlatformAPI == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.PlatformAPI(childComplexity), true
+
+	case "FastfetchGPU.temperature":
+		if e.complexity.FastfetchGPU.Temperature == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Temperature(childComplexity), true
+
+	case "FastfetchGPU.type":
+		if e.complexity.FastfetchGPU.Type == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Type(childComplexity), true
+
+	case "FastfetchGPU.vendor":
+		if e.complexity.FastfetchGPU.Vendor == nil {
+			break
+		}
+
+		return e.complexity.FastfetchGPU.Vendor(childComplexity), true
+
+	case "FastfetchHost.family":
+		if e.complexity.FastfetchHost.Family == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.Family(childComplexity), true
+
+	case "FastfetchHost.name":
+		if e.complexity.FastfetchHost.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.Name(childComplexity), true
+
+	case "FastfetchHost.sku":
+		if e.complexity.FastfetchHost.SKU == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.SKU(childComplexity), true
+
+	case "FastfetchHost.serial":
+		if e.complexity.FastfetchHost.Serial == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.Serial(childComplexity), true
+
+	case "FastfetchHost.uuid":
+		if e.complexity.FastfetchHost.UUID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.UUID(childComplexity), true
+
+	case "FastfetchHost.vendor":
+		if e.complexity.FastfetchHost.Vendor == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.Vendor(childComplexity), true
+
+	case "FastfetchHost.version":
+		if e.complexity.FastfetchHost.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchHost.Version(childComplexity), true
+
+	case "FastfetchKernel.architecture":
+		if e.complexity.FastfetchKernel.Architecture == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.Architecture(childComplexity), true
+
+	case "FastfetchKernel.displayVersion":
+		if e.complexity.FastfetchKernel.DisplayVersion == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.DisplayVersion(childComplexity), true
+
+	case "FastfetchKernel.name":
+		if e.complexity.FastfetchKernel.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.Name(childComplexity), true
+
+	case "FastfetchKernel.pageSize":
+		if e.complexity.FastfetchKernel.PageSize == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.PageSize(childComplexity), true
+
+	case "FastfetchKernel.release":
+		if e.complexity.FastfetchKernel.Release == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.Release(childComplexity), true
+
+	case "FastfetchKernel.version":
+		if e.complexity.FastfetchKernel.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchKernel.Version(childComplexity), true
+
+	case "FastfetchLocalIP.defaultRoute":
+		if e.complexity.FastfetchLocalIP.DefaultRoute == nil {
+			break
+		}
+
+		return e.complexity.FastfetchLocalIP.DefaultRoute(childComplexity), true
+
+	case "FastfetchLocalIP.ipv4":
+		if e.complexity.FastfetchLocalIP.Ipv4 == nil {
+			break
+		}
+
+		return e.complexity.FastfetchLocalIP.Ipv4(childComplexity), true
+
+	case "FastfetchLocalIP.name":
+		if e.complexity.FastfetchLocalIP.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchLocalIP.Name(childComplexity), true
+
+	case "FastfetchMemory.total":
+		if e.complexity.FastfetchMemory.Total == nil {
+			break
+		}
+
+		return e.complexity.FastfetchMemory.Total(childComplexity), true
+
+	case "FastfetchMemory.used":
+		if e.complexity.FastfetchMemory.Used == nil {
+			break
+		}
+
+		return e.complexity.FastfetchMemory.Used(childComplexity), true
+
+	case "FastfetchOS.buildID":
+		if e.complexity.FastfetchOS.BuildID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.BuildID(childComplexity), true
+
+	case "FastfetchOS.codename":
+		if e.complexity.FastfetchOS.Codename == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.Codename(childComplexity), true
+
+	case "FastfetchOS.id":
+		if e.complexity.FastfetchOS.ID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.ID(childComplexity), true
+
+	case "FastfetchOS.idLike":
+		if e.complexity.FastfetchOS.IDLike == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.IDLike(childComplexity), true
+
+	case "FastfetchOS.name":
+		if e.complexity.FastfetchOS.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.Name(childComplexity), true
+
+	case "FastfetchOS.prettyName":
+		if e.complexity.FastfetchOS.PrettyName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.PrettyName(childComplexity), true
+
+	case "FastfetchOS.variant":
+		if e.complexity.FastfetchOS.Variant == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.Variant(childComplexity), true
+
+	case "FastfetchOS.variantID":
+		if e.complexity.FastfetchOS.VariantID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.VariantID(childComplexity), true
+
+	case "FastfetchOS.version":
+		if e.complexity.FastfetchOS.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.Version(childComplexity), true
+
+	case "FastfetchOS.versionID":
+		if e.complexity.FastfetchOS.VersionID == nil {
+			break
+		}
+
+		return e.complexity.FastfetchOS.VersionID(childComplexity), true
+
+	case "FastfetchPackages.all":
+		if e.complexity.FastfetchPackages.All == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.All(childComplexity), true
+
+	case "FastfetchPackages.amSystem":
+		if e.complexity.FastfetchPackages.AmSystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.AmSystem(childComplexity), true
+
+	case "FastfetchPackages.amUser":
+		if e.complexity.FastfetchPackages.AmUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.AmUser(childComplexity), true
+
+	case "FastfetchPackages.apk":
+		if e.complexity.FastfetchPackages.Apk == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Apk(childComplexity), true
+
+	case "FastfetchPackages.brew":
+		if e.complexity.FastfetchPackages.Brew == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Brew(childComplexity), true
+
+	case "FastfetchPackages.brewCask":
+		if e.complexity.FastfetchPackages.BrewCask == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.BrewCask(childComplexity), true
+
+	case "FastfetchPackages.choco":
+		if e.complexity.FastfetchPackages.Choco == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Choco(childComplexity), true
+
+	case "FastfetchPackages.dpkg":
+		if e.complexity.FastfetchPackages.DPKG == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.DPKG(childComplexity), true
+
+	case "FastfetchPackages.emerge":
+		if e.complexity.FastfetchPackages.Emerge == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Emerge(childComplexity), true
+
+	case "FastfetchPackages.eopkg":
+		if e.complexity.FastfetchPackages.Eopkg == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Eopkg(childComplexity), true
+
+	case "FastfetchPackages.flatpakSystem":
+		if e.complexity.FastfetchPackages.FlatpakSystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.FlatpakSystem(childComplexity), true
+
+	case "FastfetchPackages.flatpakUser":
+		if e.complexity.FastfetchPackages.FlatpakUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.FlatpakUser(childComplexity), true
+
+	case "FastfetchPackages.guixHome":
+		if e.complexity.FastfetchPackages.GuixHome == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.GuixHome(childComplexity), true
+
+	case "FastfetchPackages.guixSystem":
+		if e.complexity.FastfetchPackages.GuixSystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.GuixSystem(childComplexity), true
+
+	case "FastfetchPackages.guixUser":
+		if e.complexity.FastfetchPackages.GuixUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.GuixUser(childComplexity), true
+
+	case "FastfetchPackages.hpkgSystem":
+		if e.complexity.FastfetchPackages.HpkgSystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.HpkgSystem(childComplexity), true
+
+	case "FastfetchPackages.hpkgUser":
+		if e.complexity.FastfetchPackages.HpkgUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.HpkgUser(childComplexity), true
+
+	case "FastfetchPackages.linglong":
+		if e.complexity.FastfetchPackages.Linglong == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Linglong(childComplexity), true
+
+	case "FastfetchPackages.macports":
+		if e.complexity.FastfetchPackages.Macports == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Macports(childComplexity), true
+
+	case "FastfetchPackages.mport":
+		if e.complexity.FastfetchPackages.Mport == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Mport(childComplexity), true
+
+	case "FastfetchPackages.nixDefault":
+		if e.complexity.FastfetchPackages.NixDefault == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.NixDefault(childComplexity), true
+
+	case "FastfetchPackages.nixSystem":
+		if e.complexity.FastfetchPackages.NixSystem == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.NixSystem(childComplexity), true
+
+	case "FastfetchPackages.nixUser":
+		if e.complexity.FastfetchPackages.NixUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.NixUser(childComplexity), true
+
+	case "FastfetchPackages.opkg":
+		if e.complexity.FastfetchPackages.Opkg == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Opkg(childComplexity), true
+
+	case "FastfetchPackages.pacman":
+		if e.complexity.FastfetchPackages.Pacman == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pacman(childComplexity), true
+
+	case "FastfetchPackages.pacmanBranch":
+		if e.complexity.FastfetchPackages.PacmanBranch == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.PacmanBranch(childComplexity), true
+
+	case "FastfetchPackages.pacstall":
+		if e.complexity.FastfetchPackages.Pacstall == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pacstall(childComplexity), true
+
+	case "FastfetchPackages.paludis":
+		if e.complexity.FastfetchPackages.Paludis == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Paludis(childComplexity), true
+
+	case "FastfetchPackages.pisi":
+		if e.complexity.FastfetchPackages.Pisi == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pisi(childComplexity), true
+
+	case "FastfetchPackages.pkg":
+		if e.complexity.FastfetchPackages.Pkg == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pkg(childComplexity), true
+
+	case "FastfetchPackages.pkgsrc":
+		if e.complexity.FastfetchPackages.Pkgsrc == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pkgsrc(childComplexity), true
+
+	case "FastfetchPackages.pkgtool":
+		if e.complexity.FastfetchPackages.Pkgtool == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Pkgtool(childComplexity), true
+
+	case "FastfetchPackages.rpm":
+		if e.complexity.FastfetchPackages.RPM == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.RPM(childComplexity), true
+
+	case "FastfetchPackages.scoopGlobal":
+		if e.complexity.FastfetchPackages.ScoopGlobal == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.ScoopGlobal(childComplexity), true
+
+	case "FastfetchPackages.scoopUser":
+		if e.complexity.FastfetchPackages.ScoopUser == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.ScoopUser(childComplexity), true
+
+	case "FastfetchPackages.snap":
+		if e.complexity.FastfetchPackages.Snap == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Snap(childComplexity), true
+
+	case "FastfetchPackages.soar":
+		if e.complexity.FastfetchPackages.Soar == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Soar(childComplexity), true
+
+	case "FastfetchPackages.sorcery":
+		if e.complexity.FastfetchPackages.Sorcery == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Sorcery(childComplexity), true
+
+	case "FastfetchPackages.winget":
+		if e.complexity.FastfetchPackages.Winget == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Winget(childComplexity), true
+
+	case "FastfetchPackages.xbps":
+		if e.complexity.FastfetchPackages.Xbps == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPackages.Xbps(childComplexity), true
+
+	case "FastfetchPowerAdapter.description":
+		if e.complexity.FastfetchPowerAdapter.Description == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.Description(childComplexity), true
+
+	case "FastfetchPowerAdapter.manufacturer":
+		if e.complexity.FastfetchPowerAdapter.Manufacturer == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.Manufacturer(childComplexity), true
+
+	case "FastfetchPowerAdapter.modelName":
+		if e.complexity.FastfetchPowerAdapter.ModelName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.ModelName(childComplexity), true
+
+	case "FastfetchPowerAdapter.name":
+		if e.complexity.FastfetchPowerAdapter.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.Name(childComplexity), true
+
+	case "FastfetchPowerAdapter.serial":
+		if e.complexity.FastfetchPowerAdapter.Serial == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.Serial(childComplexity), true
+
+	case "FastfetchPowerAdapter.watts":
+		if e.complexity.FastfetchPowerAdapter.Watts == nil {
+			break
+		}
+
+		return e.complexity.FastfetchPowerAdapter.Watts(childComplexity), true
+
+	case "FastfetchResult.battery":
+		if e.complexity.FastfetchResult.Battery == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Battery(childComplexity), true
+
+	case "FastfetchResult.cpu":
+		if e.complexity.FastfetchResult.CPU == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.CPU(childComplexity), true
+
+	case "FastfetchResult.cursor":
+		if e.complexity.FastfetchResult.Cursor == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Cursor(childComplexity), true
+
+	case "FastfetchResult.de":
+		if e.complexity.FastfetchResult.DE == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.DE(childComplexity), true
+
+	case "FastfetchResult.disk":
+		if e.complexity.FastfetchResult.Disk == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Disk(childComplexity), true
+
+	case "FastfetchResult.display":
+		if e.complexity.FastfetchResult.Display == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Display(childComplexity), true
+
+	case "FastfetchResult.font":
+		if e.complexity.FastfetchResult.Font == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Font(childComplexity), true
+
+	case "FastfetchResult.gpu":
+		if e.complexity.FastfetchResult.GPU == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.GPU(childComplexity), true
+
+	case "FastfetchResult.host":
+		if e.complexity.FastfetchResult.Host == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Host(childComplexity), true
+
+	case "FastfetchResult.kernel":
+		if e.complexity.FastfetchResult.Kernel == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Kernel(childComplexity), true
+
+	case "FastfetchResult.localIp":
+		if e.complexity.FastfetchResult.LocalIP == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.LocalIP(childComplexity), true
+
+	case "FastfetchResult.locale":
+		if e.complexity.FastfetchResult.Locale == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Locale(childComplexity), true
+
+	case "FastfetchResult.memory":
+		if e.complexity.FastfetchResult.Memory == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Memory(childComplexity), true
+
+	case "FastfetchResult.os":
+		if e.complexity.FastfetchResult.OS == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.OS(childComplexity), true
+
+	case "FastfetchResult.packages":
+		if e.complexity.FastfetchResult.Packages == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Packages(childComplexity), true
+
+	case "FastfetchResult.powerAdapter":
+		if e.complexity.FastfetchResult.PowerAdapter == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.PowerAdapter(childComplexity), true
+
+	case "FastfetchResult.shell":
+		if e.complexity.FastfetchResult.Shell == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Shell(childComplexity), true
+
+	case "FastfetchResult.swap":
+		if e.complexity.FastfetchResult.Swap == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Swap(childComplexity), true
+
+	case "FastfetchResult.terminal":
+		if e.complexity.FastfetchResult.Terminal == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Terminal(childComplexity), true
+
+	case "FastfetchResult.terminalFont":
+		if e.complexity.FastfetchResult.TerminalFont == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.TerminalFont(childComplexity), true
+
+	case "FastfetchResult.title":
+		if e.complexity.FastfetchResult.Title == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Title(childComplexity), true
+
+	case "FastfetchResult.uptime":
+		if e.complexity.FastfetchResult.Uptime == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.Uptime(childComplexity), true
+
+	case "FastfetchResult.wm":
+		if e.complexity.FastfetchResult.WM == nil {
+			break
+		}
+
+		return e.complexity.FastfetchResult.WM(childComplexity), true
+
+	case "FastfetchShell.exe":
+		if e.complexity.FastfetchShell.Exe == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.Exe(childComplexity), true
+
+	case "FastfetchShell.exeName":
+		if e.complexity.FastfetchShell.ExeName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.ExeName(childComplexity), true
+
+	case "FastfetchShell.exePath":
+		if e.complexity.FastfetchShell.ExePath == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.ExePath(childComplexity), true
+
+	case "FastfetchShell.pid":
+		if e.complexity.FastfetchShell.Pid == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.Pid(childComplexity), true
+
+	case "FastfetchShell.ppid":
+		if e.complexity.FastfetchShell.Ppid == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.Ppid(childComplexity), true
+
+	case "FastfetchShell.prettyName":
+		if e.complexity.FastfetchShell.PrettyName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.PrettyName(childComplexity), true
+
+	case "FastfetchShell.processName":
+		if e.complexity.FastfetchShell.ProcessName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.ProcessName(childComplexity), true
+
+	case "FastfetchShell.tty":
+		if e.complexity.FastfetchShell.Tty == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.Tty(childComplexity), true
+
+	case "FastfetchShell.version":
+		if e.complexity.FastfetchShell.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchShell.Version(childComplexity), true
+
+	case "FastfetchStreamResult.data":
+		if e.complexity.FastfetchStreamResult.Data == nil {
+			break
+		}
+
+		return e.complexity.FastfetchStreamResult.Data(childComplexity), true
+
+	case "FastfetchStreamResult.message":
+		if e.complexity.FastfetchStreamResult.Message == nil {
+			break
+		}
+
+		return e.complexity.FastfetchStreamResult.Message(childComplexity), true
+
+	case "FastfetchSwap.name":
+		if e.complexity.FastfetchSwap.Name == nil {
+			break
+		}
+
+		return e.complexity.FastfetchSwap.Name(childComplexity), true
+
+	case "FastfetchSwap.total":
+		if e.complexity.FastfetchSwap.Total == nil {
+			break
+		}
+
+		return e.complexity.FastfetchSwap.Total(childComplexity), true
+
+	case "FastfetchSwap.used":
+		if e.complexity.FastfetchSwap.Used == nil {
+			break
+		}
+
+		return e.complexity.FastfetchSwap.Used(childComplexity), true
+
+	case "FastfetchTerminal.exe":
+		if e.complexity.FastfetchTerminal.Exe == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.Exe(childComplexity), true
+
+	case "FastfetchTerminal.exeName":
+		if e.complexity.FastfetchTerminal.ExeName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.ExeName(childComplexity), true
+
+	case "FastfetchTerminal.exePath":
+		if e.complexity.FastfetchTerminal.ExePath == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.ExePath(childComplexity), true
+
+	case "FastfetchTerminal.pid":
+		if e.complexity.FastfetchTerminal.Pid == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.Pid(childComplexity), true
+
+	case "FastfetchTerminal.ppid":
+		if e.complexity.FastfetchTerminal.Ppid == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.Ppid(childComplexity), true
+
+	case "FastfetchTerminal.prettyName":
+		if e.complexity.FastfetchTerminal.PrettyName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.PrettyName(childComplexity), true
+
+	case "FastfetchTerminal.processName":
+		if e.complexity.FastfetchTerminal.ProcessName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.ProcessName(childComplexity), true
+
+	case "FastfetchTerminal.tty":
+		if e.complexity.FastfetchTerminal.Tty == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.Tty(childComplexity), true
+
+	case "FastfetchTerminal.version":
+		if e.complexity.FastfetchTerminal.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminal.Version(childComplexity), true
+
+	case "FastfetchTerminalFont.fallback":
+		if e.complexity.FastfetchTerminalFont.Fallback == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminalFont.Fallback(childComplexity), true
+
+	case "FastfetchTerminalFont.font":
+		if e.complexity.FastfetchTerminalFont.Font == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTerminalFont.Font(childComplexity), true
+
+	case "FastfetchTitle.exePath":
+		if e.complexity.FastfetchTitle.ExePath == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.ExePath(childComplexity), true
+
+	case "FastfetchTitle.fullUserName":
+		if e.complexity.FastfetchTitle.FullUserName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.FullUserName(childComplexity), true
+
+	case "FastfetchTitle.homeDir":
+		if e.complexity.FastfetchTitle.HomeDir == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.HomeDir(childComplexity), true
+
+	case "FastfetchTitle.hostName":
+		if e.complexity.FastfetchTitle.HostName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.HostName(childComplexity), true
+
+	case "FastfetchTitle.userName":
+		if e.complexity.FastfetchTitle.UserName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.UserName(childComplexity), true
+
+	case "FastfetchTitle.userShell":
+		if e.complexity.FastfetchTitle.UserShell == nil {
+			break
+		}
+
+		return e.complexity.FastfetchTitle.UserShell(childComplexity), true
+
+	case "FastfetchUptime.bootTime":
+		if e.complexity.FastfetchUptime.BootTime == nil {
+			break
+		}
+
+		return e.complexity.FastfetchUptime.BootTime(childComplexity), true
+
+	case "FastfetchUptime.uptime":
+		if e.complexity.FastfetchUptime.Uptime == nil {
+			break
+		}
+
+		return e.complexity.FastfetchUptime.Uptime(childComplexity), true
+
+	case "FastfetchWM.pluginName":
+		if e.complexity.FastfetchWM.PluginName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchWM.PluginName(childComplexity), true
+
+	case "FastfetchWM.prettyName":
+		if e.complexity.FastfetchWM.PrettyName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchWM.PrettyName(childComplexity), true
+
+	case "FastfetchWM.processName":
+		if e.complexity.FastfetchWM.ProcessName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchWM.ProcessName(childComplexity), true
+
+	case "FastfetchWM.protocolName":
+		if e.complexity.FastfetchWM.ProtocolName == nil {
+			break
+		}
+
+		return e.complexity.FastfetchWM.ProtocolName(childComplexity), true
+
+	case "FastfetchWM.version":
+		if e.complexity.FastfetchWM.Version == nil {
+			break
+		}
+
+		return e.complexity.FastfetchWM.Version(childComplexity), true
 
 	case "FiveMinute.date":
 		if e.complexity.FiveMinute.Date == nil {
@@ -338,6 +2132,69 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.FiveMinute.Tx(childComplexity), true
+
+	case "Font.name":
+		if e.complexity.Font.Name == nil {
+			break
+		}
+
+		return e.complexity.Font.Name(childComplexity), true
+
+	case "Font.pretty":
+		if e.complexity.Font.Pretty == nil {
+			break
+		}
+
+		return e.complexity.Font.Pretty(childComplexity), true
+
+	case "Font.size":
+		if e.complexity.Font.Size == nil {
+			break
+		}
+
+		return e.complexity.Font.Size(childComplexity), true
+
+	case "Font.styles":
+		if e.complexity.Font.Styles == nil {
+			break
+		}
+
+		return e.complexity.Font.Styles(childComplexity), true
+
+	case "Frequency.base":
+		if e.complexity.Frequency.Base == nil {
+			break
+		}
+
+		return e.complexity.Frequency.Base(childComplexity), true
+
+	case "Frequency.max":
+		if e.complexity.Frequency.Max == nil {
+			break
+		}
+
+		return e.complexity.Frequency.Max(childComplexity), true
+
+	case "GpuMemory.dedicated":
+		if e.complexity.GpuMemory.Dedicated == nil {
+			break
+		}
+
+		return e.complexity.GpuMemory.Dedicated(childComplexity), true
+
+	case "GpuMemory.shared":
+		if e.complexity.GpuMemory.Shared == nil {
+			break
+		}
+
+		return e.complexity.GpuMemory.Shared(childComplexity), true
+
+	case "GpuMemory.type":
+		if e.complexity.GpuMemory.Type == nil {
+			break
+		}
+
+		return e.complexity.GpuMemory.Type(childComplexity), true
 
 	case "Interface.alias":
 		if e.complexity.Interface.Alias == nil {
@@ -409,12 +2266,33 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.InterfaceResult.Traffics(childComplexity), true
 
+	case "ManufactureDate.week":
+		if e.complexity.ManufactureDate.Week == nil {
+			break
+		}
+
+		return e.complexity.ManufactureDate.Week(childComplexity), true
+
+	case "ManufactureDate.year":
+		if e.complexity.ManufactureDate.Year == nil {
+			break
+		}
+
+		return e.complexity.ManufactureDate.Year(childComplexity), true
+
 	case "Mutation.ping":
 		if e.complexity.Mutation.Ping == nil {
 			break
 		}
 
 		return e.complexity.Mutation.Ping(childComplexity), true
+
+	case "Query.fastfetch":
+		if e.complexity.Query.Fastfetch == nil {
+			break
+		}
+
+		return e.complexity.Query.Fastfetch(childComplexity), true
 
 	case "Query.ping":
 		if e.complexity.Query.Ping == nil {
@@ -434,6 +2312,67 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.Vnstat(childComplexity, args["input"].(models.VnstatInput)), true
+
+	case "Resolution.height":
+		if e.complexity.Resolution.Height == nil {
+			break
+		}
+
+		return e.complexity.Resolution.Height(childComplexity), true
+
+	case "Resolution.refreshRate":
+		if e.complexity.Resolution.RefreshRate == nil {
+			break
+		}
+
+		return e.complexity.Resolution.RefreshRate(childComplexity), true
+
+	case "Resolution.width":
+		if e.complexity.Resolution.Width == nil {
+			break
+		}
+
+		return e.complexity.Resolution.Width(childComplexity), true
+
+	case "Shared.total":
+		if e.complexity.Shared.Total == nil {
+			break
+		}
+
+		return e.complexity.Shared.Total(childComplexity), true
+
+	case "Shared.used":
+		if e.complexity.Shared.Used == nil {
+			break
+		}
+
+		return e.complexity.Shared.Used(childComplexity), true
+
+	case "Size.height":
+		if e.complexity.Size.Height == nil {
+			break
+		}
+
+		return e.complexity.Size.Height(childComplexity), true
+
+	case "Size.width":
+		if e.complexity.Size.Width == nil {
+			break
+		}
+
+		return e.complexity.Size.Width(childComplexity), true
+
+	case "Subscription.fastfetch":
+		if e.complexity.Subscription.Fastfetch == nil {
+			break
+		}
+
+		args, err := ec.field_Subscription_fastfetch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Subscription.Fastfetch(childComplexity, args["input"].(models.FastfetchStreamInput)), true
 
 	case "Subscription.vnstat":
 		if e.complexity.Subscription.Vnstat == nil {
@@ -545,6 +2484,34 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Updated.Timestamp(childComplexity), true
 
+	case "Usage.available":
+		if e.complexity.Usage.Available == nil {
+			break
+		}
+
+		return e.complexity.Usage.Available(childComplexity), true
+
+	case "Usage.free":
+		if e.complexity.Usage.Free == nil {
+			break
+		}
+
+		return e.complexity.Usage.Free(childComplexity), true
+
+	case "Usage.total":
+		if e.complexity.Usage.Total == nil {
+			break
+		}
+
+		return e.complexity.Usage.Total(childComplexity), true
+
+	case "Usage.used":
+		if e.complexity.Usage.Used == nil {
+			break
+		}
+
+		return e.complexity.Usage.Used(childComplexity), true
+
 	case "Vnstat.interfaces":
 		if e.complexity.Vnstat.Interfaces == nil {
 			break
@@ -630,6 +2597,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := executionContext{opCtx, e, 0, 0, make(chan graphql.DeferredResult)}
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputFastfetchStreamInput,
 		ec.unmarshalInputVnstatInput,
 		ec.unmarshalInputVnstatStreamInput,
 	)
@@ -745,7 +2713,7 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 	return introspection.WrapTypeFromDef(ec.Schema(), ec.Schema().Types[name]), nil
 }
 
-//go:embed "schemas/base.graphql" "schemas/vnstat.graphql"
+//go:embed "schemas/base.graphql" "schemas/fastfetch.graphql" "schemas/vnstat.graphql"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -758,6 +2726,7 @@ func sourceData(filename string) string {
 
 var sources = []*ast.Source{
 	{Name: "schemas/base.graphql", Input: sourceData("schemas/base.graphql"), BuiltIn: false},
+	{Name: "schemas/fastfetch.graphql", Input: sourceData("schemas/fastfetch.graphql"), BuiltIn: false},
 	{Name: "schemas/vnstat.graphql", Input: sourceData("schemas/vnstat.graphql"), BuiltIn: false},
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
@@ -805,10 +2774,33 @@ func (ec *executionContext) field_Query_vnstat_argsInput(
 ) (models.VnstatInput, error) {
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNVnstatInput2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatInput(ctx, tmp)
+		return ec.unmarshalNVnstatInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatInput(ctx, tmp)
 	}
 
 	var zeroVal models.VnstatInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Subscription_fastfetch_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	arg0, err := ec.field_Subscription_fastfetch_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Subscription_fastfetch_argsInput(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (models.FastfetchStreamInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNFastfetchStreamInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchStreamInput(ctx, tmp)
+	}
+
+	var zeroVal models.FastfetchStreamInput
 	return zeroVal, nil
 }
 
@@ -828,7 +2820,7 @@ func (ec *executionContext) field_Subscription_vnstat_argsInput(
 ) (models.VnstatStreamInput, error) {
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNVnstatStreamInput2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatStreamInput(ctx, tmp)
+		return ec.unmarshalNVnstatStreamInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatStreamInput(ctx, tmp)
 	}
 
 	var zeroVal models.VnstatStreamInput
@@ -889,6 +2881,129 @@ func (ec *executionContext) field___Type_fields_argsIncludeDeprecated(
 
 // region    **************************** field.gotpl *****************************
 
+func (ec *executionContext) _CoreInfo_physical(ctx context.Context, field graphql.CollectedField, obj *models.CoreInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CoreInfo_physical(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Physical, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CoreInfo_physical(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CoreInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CoreInfo_logical(ctx context.Context, field graphql.CollectedField, obj *models.CoreInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CoreInfo_logical(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Logical, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CoreInfo_logical(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CoreInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CoreInfo_online(ctx context.Context, field graphql.CollectedField, obj *models.CoreInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CoreInfo_online(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Online, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CoreInfo_online(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CoreInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Created_date(ctx context.Context, field graphql.CollectedField, obj *models.Created) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Created_date(ctx, field)
 	if err != nil {
@@ -917,7 +3032,7 @@ func (ec *executionContext) _Created_date(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(models.Date)
 	fc.Result = res
-	return ec.marshalNDate2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDate(ctx, field.Selections, res)
+	return ec.marshalNDate2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Created_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1186,7 +3301,7 @@ func (ec *executionContext) _Day_date(ctx context.Context, field graphql.Collect
 	}
 	res := resTmp.(models.Date)
 	fc.Result = res
-	return ec.marshalNDate2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDate(ctx, field.Selections, res)
+	return ec.marshalNDate2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Day_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1364,7 +3479,7 @@ func (ec *executionContext) _Day_time(ctx context.Context, field graphql.Collect
 	}
 	res := resTmp.(models.TimeData)
 	fc.Result = res
-	return ec.marshalOTimeData2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTimeData(ctx, field.Selections, res)
+	return ec.marshalOTimeData2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTimeData(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Day_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1425,6 +3540,211 @@ func (ec *executionContext) fieldContext_Day_averageRate(_ context.Context, fiel
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dedicated_total(ctx context.Context, field graphql.CollectedField, obj *models.Dedicated) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Dedicated_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int64)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Dedicated_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dedicated",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Dedicated_used(ctx context.Context, field graphql.CollectedField, obj *models.Dedicated) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Dedicated_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int64)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Dedicated_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Dedicated",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DefaultRoute_ipv4(ctx context.Context, field graphql.CollectedField, obj *models.DefaultRoute) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_DefaultRoute_ipv4(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ipv4, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalOBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_DefaultRoute_ipv4(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DefaultRoute",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiskFiles_total(ctx context.Context, field graphql.CollectedField, obj *models.DiskFiles) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_DiskFiles_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_DiskFiles_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiskFiles",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DiskFiles_used(ctx context.Context, field graphql.CollectedField, obj *models.DiskFiles) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_DiskFiles_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_DiskFiles_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DiskFiles",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
 		},
 	}
 	return fc, nil
@@ -1562,6 +3882,8739 @@ func (ec *executionContext) fieldContext_EstimatedTraffic_total(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _Fallback_name(ctx context.Context, field graphql.CollectedField, obj *models.Fallback) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fallback_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fallback_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fallback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Fallback_size(ctx context.Context, field graphql.CollectedField, obj *models.Fallback) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fallback_size(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Size, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fallback_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fallback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Fallback_styles(ctx context.Context, field graphql.CollectedField, obj *models.Fallback) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fallback_styles(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Styles, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]*string)
+	fc.Result = res
+	return ec.marshalOString2ᚕᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fallback_styles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fallback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Fallback_pretty(ctx context.Context, field graphql.CollectedField, obj *models.Fallback) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fallback_pretty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pretty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fallback_pretty(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fallback",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_capacity(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_capacity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Capacity, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalOFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_capacity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_manufacturer(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_manufacturer(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Manufacturer, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_manufacturer(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_manufactureDate(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_manufactureDate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ManufactureDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_manufactureDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_modelName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_modelName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ModelName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_modelName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_status(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_status(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Status, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_technology(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_technology(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Technology, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_technology(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_serial(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_serial(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Serial, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_serial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_temperature(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_temperature(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Temperature, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*float64)
+	fc.Result = res
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_temperature(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_cycleCount(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_cycleCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CycleCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_cycleCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchBattery_timeRemaining(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchBattery) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchBattery_timeRemaining(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TimeRemaining, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchBattery_timeRemaining(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchBattery",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_cpu(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_cpu(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CPU, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_cpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_vendor(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_vendor(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Vendor, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_vendor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_packages(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_packages(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Packages, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_packages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_cores(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_cores(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Cores, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.CoreInfo)
+	fc.Result = res
+	return ec.marshalOCoreInfo2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐCoreInfo(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_cores(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "physical":
+				return ec.fieldContext_CoreInfo_physical(ctx, field)
+			case "logical":
+				return ec.fieldContext_CoreInfo_logical(ctx, field)
+			case "online":
+				return ec.fieldContext_CoreInfo_online(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type CoreInfo", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_frequency(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_frequency(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Frequency, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Frequency)
+	fc.Result = res
+	return ec.marshalOFrequency2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFrequency(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_frequency(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "base":
+				return ec.fieldContext_Frequency_base(ctx, field)
+			case "max":
+				return ec.fieldContext_Frequency_max(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Frequency", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_coreTypes(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_coreTypes(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CoreTypes, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_coreTypes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_temperature(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_temperature(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Temperature, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*float64)
+	fc.Result = res
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_temperature(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCPU_march(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCPU_march(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.March, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCPU_march(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCursor_theme(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCursor) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCursor_theme(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Theme, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCursor_theme(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCursor",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchCursor_size(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchCursor) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchCursor_size(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Size, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchCursor_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchCursor",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDE_processName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDE) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDE_processName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProcessName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDE_processName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDE",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDE_prettyName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDE) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDE_prettyName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PrettyName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDE_prettyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDE",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDE_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDE) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDE_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDE_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDE",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_bytes(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_bytes(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Bytes, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Usage)
+	fc.Result = res
+	return ec.marshalOUsage2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐUsage(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_bytes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "available":
+				return ec.fieldContext_Usage_available(ctx, field)
+			case "free":
+				return ec.fieldContext_Usage_free(ctx, field)
+			case "total":
+				return ec.fieldContext_Usage_total(ctx, field)
+			case "used":
+				return ec.fieldContext_Usage_used(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Usage", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_files(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_files(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Files, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.DiskFiles)
+	fc.Result = res
+	return ec.marshalODiskFiles2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDiskFiles(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_files(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "total":
+				return ec.fieldContext_DiskFiles_total(ctx, field)
+			case "used":
+				return ec.fieldContext_DiskFiles_used(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type DiskFiles", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_filesystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_filesystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Filesystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_filesystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_mountpoint(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_mountpoint(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Mountpoint, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_mountpoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_mountFrom(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_mountFrom(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.MountFrom, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_mountFrom(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_volumeType(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_volumeType(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.VolumeType, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_volumeType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisk_createTime(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisk) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisk_createTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.FastfetchDisk().CreateTime(rctx, obj)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalOTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisk_createTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisk",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Time does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_id(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_primary(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_primary(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Primary, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalOBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_primary(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_output(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_output(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Output, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Resolution)
+	fc.Result = res
+	return ec.marshalOResolution2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐResolution(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_output(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "width":
+				return ec.fieldContext_Resolution_width(ctx, field)
+			case "height":
+				return ec.fieldContext_Resolution_height(ctx, field)
+			case "refreshRate":
+				return ec.fieldContext_Resolution_refreshRate(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Resolution", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_scaled(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_scaled(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Scaled, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Resolution)
+	fc.Result = res
+	return ec.marshalOResolution2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐResolution(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_scaled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "width":
+				return ec.fieldContext_Resolution_width(ctx, field)
+			case "height":
+				return ec.fieldContext_Resolution_height(ctx, field)
+			case "refreshRate":
+				return ec.fieldContext_Resolution_refreshRate(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Resolution", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_preferred(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_preferred(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Preferred, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Resolution)
+	fc.Result = res
+	return ec.marshalOResolution2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐResolution(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_preferred(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "width":
+				return ec.fieldContext_Resolution_width(ctx, field)
+			case "height":
+				return ec.fieldContext_Resolution_height(ctx, field)
+			case "refreshRate":
+				return ec.fieldContext_Resolution_refreshRate(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Resolution", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_physical(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_physical(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Physical, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Size)
+	fc.Result = res
+	return ec.marshalOSize2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐSize(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_physical(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "width":
+				return ec.fieldContext_Size_width(ctx, field)
+			case "height":
+				return ec.fieldContext_Size_height(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Size", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_rotation(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_rotation(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Rotation, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_rotation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_bitDepth(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_bitDepth(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BitDepth, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_bitDepth(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_hdrStatus(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_hdrStatus(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HDRStatus, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_hdrStatus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_type(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_type(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Type, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_manufactureDate(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_manufactureDate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ManufactureDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*models.ManufactureDate)
+	fc.Result = res
+	return ec.marshalOManufactureDate2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐManufactureDate(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_manufactureDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "year":
+				return ec.fieldContext_ManufactureDate_year(ctx, field)
+			case "week":
+				return ec.fieldContext_ManufactureDate_week(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ManufactureDate", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_serial(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_serial(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Serial, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_serial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchDisplay_platformApi(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchDisplay) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchDisplay_platformApi(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PlatformAPI, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchDisplay_platformApi(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchDisplay",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchFont_display(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchFont) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchFont_display(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Display, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchFont_display(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchFont",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchFont_fonts(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchFont) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchFont_fonts(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Fonts, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalOString2ᚕstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchFont_fonts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchFont",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_index(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_index(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Index, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_index(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_coreCount(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_coreCount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CoreCount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_coreCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_coreUsage(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_coreUsage(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CoreUsage, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*float64)
+	fc.Result = res
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_coreUsage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_memory(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_memory(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Memory, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.GpuMemory)
+	fc.Result = res
+	return ec.marshalOGpuMemory2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐGpuMemory(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_memory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "dedicated":
+				return ec.fieldContext_GpuMemory_dedicated(ctx, field)
+			case "shared":
+				return ec.fieldContext_GpuMemory_shared(ctx, field)
+			case "type":
+				return ec.fieldContext_GpuMemory_type(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type GpuMemory", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_driver(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_driver(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Driver, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_driver(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_temperature(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_temperature(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Temperature, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*float64)
+	fc.Result = res
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_temperature(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_type(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_type(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Type, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_vendor(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_vendor(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Vendor, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_vendor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_platformApi(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_platformApi(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PlatformAPI, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_platformApi(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_frequency(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_frequency(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Frequency, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_frequency(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchGPU_deviceId(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchGPU) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchGPU_deviceId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DeviceID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchGPU_deviceId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchGPU",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_family(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_family(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Family, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_family(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_sku(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_sku(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SKU, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_sku(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_vendor(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_vendor(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Vendor, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_vendor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_serial(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_serial(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Serial, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_serial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchHost_uuid(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchHost) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchHost_uuid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UUID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchHost_uuid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchHost",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_architecture(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_architecture(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Architecture, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_architecture(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_release(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_release(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Release, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_release(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_displayVersion(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_displayVersion(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DisplayVersion, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_displayVersion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchKernel_pageSize(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchKernel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchKernel_pageSize(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PageSize, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchKernel_pageSize(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchKernel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchLocalIP_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchLocalIP) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchLocalIP_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchLocalIP_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchLocalIP",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchLocalIP_defaultRoute(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchLocalIP) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchLocalIP_defaultRoute(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DefaultRoute, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.DefaultRoute)
+	fc.Result = res
+	return ec.marshalODefaultRoute2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDefaultRoute(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchLocalIP_defaultRoute(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchLocalIP",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "ipv4":
+				return ec.fieldContext_DefaultRoute_ipv4(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type DefaultRoute", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchLocalIP_ipv4(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchLocalIP) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchLocalIP_ipv4(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ipv4, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchLocalIP_ipv4(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchLocalIP",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchMemory_total(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchMemory) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchMemory_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchMemory_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchMemory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchMemory_used(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchMemory) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchMemory_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchMemory_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchMemory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_buildID(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_buildID(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BuildID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_buildID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_codename(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_codename(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Codename, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_codename(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_id(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_idLike(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_idLike(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IDLike, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_idLike(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_prettyName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_prettyName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PrettyName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_prettyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_variant(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_variant(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Variant, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_variant(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_variantID(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_variantID(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.VariantID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_variantID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchOS_versionID(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchOS) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchOS_versionID(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.VersionID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchOS_versionID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchOS",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_all(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_all(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.All, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_all(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_brew(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_brew(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Brew, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_brew(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_brewCask(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_brewCask(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BrewCask, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_brewCask(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_macports(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_macports(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Macports, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_macports(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_dpkg(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_dpkg(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DPKG, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_dpkg(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pacman(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pacman(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pacman, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pacman(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_rpm(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_rpm(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.RPM, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_rpm(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_snap(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_snap(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Snap, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_snap(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_winget(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_winget(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Winget, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_winget(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_amSystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_amSystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AmSystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_amSystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_amUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_amUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AmUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_amUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_apk(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_apk(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Apk, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_apk(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_choco(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_choco(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Choco, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_choco(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_emerge(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_emerge(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Emerge, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_emerge(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_eopkg(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_eopkg(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Eopkg, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_eopkg(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_flatpakSystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_flatpakSystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FlatpakSystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_flatpakSystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_flatpakUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_flatpakUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FlatpakUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_flatpakUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_guixSystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_guixSystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.GuixSystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_guixSystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_guixUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_guixUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.GuixUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_guixUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_guixHome(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_guixHome(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.GuixHome, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_guixHome(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_hpkgSystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_hpkgSystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HpkgSystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_hpkgSystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_hpkgUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_hpkgUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HpkgUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_hpkgUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_linglong(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_linglong(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Linglong, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_linglong(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_mport(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_mport(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Mport, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_mport(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_nixDefault(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_nixDefault(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.NixDefault, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_nixDefault(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_nixSystem(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_nixSystem(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.NixSystem, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_nixSystem(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_nixUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_nixUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.NixUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_nixUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_opkg(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_opkg(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Opkg, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_opkg(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pacstall(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pacstall(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pacstall, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pacstall(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_paludis(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_paludis(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Paludis, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_paludis(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pisi(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pisi(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pisi, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pisi(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pkg(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pkg(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pkg, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pkg(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pkgtool(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pkgtool(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pkgtool, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pkgtool(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pkgsrc(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pkgsrc(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pkgsrc, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pkgsrc(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_scoopUser(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_scoopUser(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ScoopUser, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_scoopUser(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_scoopGlobal(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_scoopGlobal(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ScoopGlobal, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_scoopGlobal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_soar(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_soar(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Soar, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_soar(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_sorcery(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_sorcery(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Sorcery, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_sorcery(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_xbps(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_xbps(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Xbps, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_xbps(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPackages_pacmanBranch(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPackages) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPackages_pacmanBranch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PacmanBranch, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPackages_pacmanBranch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPackages",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_description(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_description(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Description, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_manufacturer(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_manufacturer(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Manufacturer, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_manufacturer(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_modelName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_modelName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ModelName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_modelName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_serial(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_serial(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Serial, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_serial(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchPowerAdapter_watts(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchPowerAdapter) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchPowerAdapter_watts(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Watts, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchPowerAdapter_watts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchPowerAdapter",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_title(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_title(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Title, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchTitle)
+	fc.Result = res
+	return ec.marshalNFastfetchTitle2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTitle(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "userName":
+				return ec.fieldContext_FastfetchTitle_userName(ctx, field)
+			case "fullUserName":
+				return ec.fieldContext_FastfetchTitle_fullUserName(ctx, field)
+			case "hostName":
+				return ec.fieldContext_FastfetchTitle_hostName(ctx, field)
+			case "homeDir":
+				return ec.fieldContext_FastfetchTitle_homeDir(ctx, field)
+			case "exePath":
+				return ec.fieldContext_FastfetchTitle_exePath(ctx, field)
+			case "userShell":
+				return ec.fieldContext_FastfetchTitle_userShell(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchTitle", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_host(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_host(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Host, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchHost)
+	fc.Result = res
+	return ec.marshalNFastfetchHost2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchHost(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "family":
+				return ec.fieldContext_FastfetchHost_family(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchHost_name(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchHost_version(ctx, field)
+			case "sku":
+				return ec.fieldContext_FastfetchHost_sku(ctx, field)
+			case "vendor":
+				return ec.fieldContext_FastfetchHost_vendor(ctx, field)
+			case "serial":
+				return ec.fieldContext_FastfetchHost_serial(ctx, field)
+			case "uuid":
+				return ec.fieldContext_FastfetchHost_uuid(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchHost", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_kernel(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_kernel(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Kernel, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchKernel)
+	fc.Result = res
+	return ec.marshalNFastfetchKernel2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchKernel(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_kernel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "architecture":
+				return ec.fieldContext_FastfetchKernel_architecture(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchKernel_name(ctx, field)
+			case "release":
+				return ec.fieldContext_FastfetchKernel_release(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchKernel_version(ctx, field)
+			case "displayVersion":
+				return ec.fieldContext_FastfetchKernel_displayVersion(ctx, field)
+			case "pageSize":
+				return ec.fieldContext_FastfetchKernel_pageSize(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchKernel", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_os(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_os(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.OS, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchOS)
+	fc.Result = res
+	return ec.marshalNFastfetchOS2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchOS(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_os(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "buildID":
+				return ec.fieldContext_FastfetchOS_buildID(ctx, field)
+			case "codename":
+				return ec.fieldContext_FastfetchOS_codename(ctx, field)
+			case "id":
+				return ec.fieldContext_FastfetchOS_id(ctx, field)
+			case "idLike":
+				return ec.fieldContext_FastfetchOS_idLike(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchOS_name(ctx, field)
+			case "prettyName":
+				return ec.fieldContext_FastfetchOS_prettyName(ctx, field)
+			case "variant":
+				return ec.fieldContext_FastfetchOS_variant(ctx, field)
+			case "variantID":
+				return ec.fieldContext_FastfetchOS_variantID(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchOS_version(ctx, field)
+			case "versionID":
+				return ec.fieldContext_FastfetchOS_versionID(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchOS", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_uptime(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_uptime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Uptime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchUptime)
+	fc.Result = res
+	return ec.marshalNFastfetchUptime2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchUptime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_uptime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "uptime":
+				return ec.fieldContext_FastfetchUptime_uptime(ctx, field)
+			case "bootTime":
+				return ec.fieldContext_FastfetchUptime_bootTime(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchUptime", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_packages(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_packages(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Packages, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchPackages)
+	fc.Result = res
+	return ec.marshalNFastfetchPackages2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPackages(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_packages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "all":
+				return ec.fieldContext_FastfetchPackages_all(ctx, field)
+			case "brew":
+				return ec.fieldContext_FastfetchPackages_brew(ctx, field)
+			case "brewCask":
+				return ec.fieldContext_FastfetchPackages_brewCask(ctx, field)
+			case "macports":
+				return ec.fieldContext_FastfetchPackages_macports(ctx, field)
+			case "dpkg":
+				return ec.fieldContext_FastfetchPackages_dpkg(ctx, field)
+			case "pacman":
+				return ec.fieldContext_FastfetchPackages_pacman(ctx, field)
+			case "rpm":
+				return ec.fieldContext_FastfetchPackages_rpm(ctx, field)
+			case "snap":
+				return ec.fieldContext_FastfetchPackages_snap(ctx, field)
+			case "winget":
+				return ec.fieldContext_FastfetchPackages_winget(ctx, field)
+			case "amSystem":
+				return ec.fieldContext_FastfetchPackages_amSystem(ctx, field)
+			case "amUser":
+				return ec.fieldContext_FastfetchPackages_amUser(ctx, field)
+			case "apk":
+				return ec.fieldContext_FastfetchPackages_apk(ctx, field)
+			case "choco":
+				return ec.fieldContext_FastfetchPackages_choco(ctx, field)
+			case "emerge":
+				return ec.fieldContext_FastfetchPackages_emerge(ctx, field)
+			case "eopkg":
+				return ec.fieldContext_FastfetchPackages_eopkg(ctx, field)
+			case "flatpakSystem":
+				return ec.fieldContext_FastfetchPackages_flatpakSystem(ctx, field)
+			case "flatpakUser":
+				return ec.fieldContext_FastfetchPackages_flatpakUser(ctx, field)
+			case "guixSystem":
+				return ec.fieldContext_FastfetchPackages_guixSystem(ctx, field)
+			case "guixUser":
+				return ec.fieldContext_FastfetchPackages_guixUser(ctx, field)
+			case "guixHome":
+				return ec.fieldContext_FastfetchPackages_guixHome(ctx, field)
+			case "hpkgSystem":
+				return ec.fieldContext_FastfetchPackages_hpkgSystem(ctx, field)
+			case "hpkgUser":
+				return ec.fieldContext_FastfetchPackages_hpkgUser(ctx, field)
+			case "linglong":
+				return ec.fieldContext_FastfetchPackages_linglong(ctx, field)
+			case "mport":
+				return ec.fieldContext_FastfetchPackages_mport(ctx, field)
+			case "nixDefault":
+				return ec.fieldContext_FastfetchPackages_nixDefault(ctx, field)
+			case "nixSystem":
+				return ec.fieldContext_FastfetchPackages_nixSystem(ctx, field)
+			case "nixUser":
+				return ec.fieldContext_FastfetchPackages_nixUser(ctx, field)
+			case "opkg":
+				return ec.fieldContext_FastfetchPackages_opkg(ctx, field)
+			case "pacstall":
+				return ec.fieldContext_FastfetchPackages_pacstall(ctx, field)
+			case "paludis":
+				return ec.fieldContext_FastfetchPackages_paludis(ctx, field)
+			case "pisi":
+				return ec.fieldContext_FastfetchPackages_pisi(ctx, field)
+			case "pkg":
+				return ec.fieldContext_FastfetchPackages_pkg(ctx, field)
+			case "pkgtool":
+				return ec.fieldContext_FastfetchPackages_pkgtool(ctx, field)
+			case "pkgsrc":
+				return ec.fieldContext_FastfetchPackages_pkgsrc(ctx, field)
+			case "scoopUser":
+				return ec.fieldContext_FastfetchPackages_scoopUser(ctx, field)
+			case "scoopGlobal":
+				return ec.fieldContext_FastfetchPackages_scoopGlobal(ctx, field)
+			case "soar":
+				return ec.fieldContext_FastfetchPackages_soar(ctx, field)
+			case "sorcery":
+				return ec.fieldContext_FastfetchPackages_sorcery(ctx, field)
+			case "xbps":
+				return ec.fieldContext_FastfetchPackages_xbps(ctx, field)
+			case "pacmanBranch":
+				return ec.fieldContext_FastfetchPackages_pacmanBranch(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchPackages", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_shell(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_shell(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Shell, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchShell)
+	fc.Result = res
+	return ec.marshalNFastfetchShell2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchShell(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_shell(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "exe":
+				return ec.fieldContext_FastfetchShell_exe(ctx, field)
+			case "exeName":
+				return ec.fieldContext_FastfetchShell_exeName(ctx, field)
+			case "exePath":
+				return ec.fieldContext_FastfetchShell_exePath(ctx, field)
+			case "pid":
+				return ec.fieldContext_FastfetchShell_pid(ctx, field)
+			case "ppid":
+				return ec.fieldContext_FastfetchShell_ppid(ctx, field)
+			case "processName":
+				return ec.fieldContext_FastfetchShell_processName(ctx, field)
+			case "prettyName":
+				return ec.fieldContext_FastfetchShell_prettyName(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchShell_version(ctx, field)
+			case "tty":
+				return ec.fieldContext_FastfetchShell_tty(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchShell", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_display(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_display(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Display, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchDisplay)
+	fc.Result = res
+	return ec.marshalNFastfetchDisplay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisplayᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_display(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_FastfetchDisplay_id(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchDisplay_name(ctx, field)
+			case "primary":
+				return ec.fieldContext_FastfetchDisplay_primary(ctx, field)
+			case "output":
+				return ec.fieldContext_FastfetchDisplay_output(ctx, field)
+			case "scaled":
+				return ec.fieldContext_FastfetchDisplay_scaled(ctx, field)
+			case "preferred":
+				return ec.fieldContext_FastfetchDisplay_preferred(ctx, field)
+			case "physical":
+				return ec.fieldContext_FastfetchDisplay_physical(ctx, field)
+			case "rotation":
+				return ec.fieldContext_FastfetchDisplay_rotation(ctx, field)
+			case "bitDepth":
+				return ec.fieldContext_FastfetchDisplay_bitDepth(ctx, field)
+			case "hdrStatus":
+				return ec.fieldContext_FastfetchDisplay_hdrStatus(ctx, field)
+			case "type":
+				return ec.fieldContext_FastfetchDisplay_type(ctx, field)
+			case "manufactureDate":
+				return ec.fieldContext_FastfetchDisplay_manufactureDate(ctx, field)
+			case "serial":
+				return ec.fieldContext_FastfetchDisplay_serial(ctx, field)
+			case "platformApi":
+				return ec.fieldContext_FastfetchDisplay_platformApi(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchDisplay", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_de(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_de(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DE, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchDE)
+	fc.Result = res
+	return ec.marshalNFastfetchDE2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDE(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_de(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "processName":
+				return ec.fieldContext_FastfetchDE_processName(ctx, field)
+			case "prettyName":
+				return ec.fieldContext_FastfetchDE_prettyName(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchDE_version(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchDE", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_wm(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_wm(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.WM, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchWM)
+	fc.Result = res
+	return ec.marshalNFastfetchWM2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchWM(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_wm(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "processName":
+				return ec.fieldContext_FastfetchWM_processName(ctx, field)
+			case "prettyName":
+				return ec.fieldContext_FastfetchWM_prettyName(ctx, field)
+			case "protocolName":
+				return ec.fieldContext_FastfetchWM_protocolName(ctx, field)
+			case "pluginName":
+				return ec.fieldContext_FastfetchWM_pluginName(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchWM_version(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchWM", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_cursor(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_cursor(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Cursor, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchCursor)
+	fc.Result = res
+	return ec.marshalNFastfetchCursor2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchCursor(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_cursor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "theme":
+				return ec.fieldContext_FastfetchCursor_theme(ctx, field)
+			case "size":
+				return ec.fieldContext_FastfetchCursor_size(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchCursor", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_terminal(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_terminal(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Terminal, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchTerminal)
+	fc.Result = res
+	return ec.marshalNFastfetchTerminal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTerminal(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_terminal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "processName":
+				return ec.fieldContext_FastfetchTerminal_processName(ctx, field)
+			case "exe":
+				return ec.fieldContext_FastfetchTerminal_exe(ctx, field)
+			case "exeName":
+				return ec.fieldContext_FastfetchTerminal_exeName(ctx, field)
+			case "exePath":
+				return ec.fieldContext_FastfetchTerminal_exePath(ctx, field)
+			case "pid":
+				return ec.fieldContext_FastfetchTerminal_pid(ctx, field)
+			case "ppid":
+				return ec.fieldContext_FastfetchTerminal_ppid(ctx, field)
+			case "prettyName":
+				return ec.fieldContext_FastfetchTerminal_prettyName(ctx, field)
+			case "version":
+				return ec.fieldContext_FastfetchTerminal_version(ctx, field)
+			case "tty":
+				return ec.fieldContext_FastfetchTerminal_tty(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchTerminal", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_terminalFont(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_terminalFont(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TerminalFont, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchTerminalFont)
+	fc.Result = res
+	return ec.marshalNFastfetchTerminalFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTerminalFont(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_terminalFont(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "font":
+				return ec.fieldContext_FastfetchTerminalFont_font(ctx, field)
+			case "fallback":
+				return ec.fieldContext_FastfetchTerminalFont_fallback(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchTerminalFont", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_font(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_font(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Font, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchFont)
+	fc.Result = res
+	return ec.marshalNFastfetchFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchFont(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_font(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "display":
+				return ec.fieldContext_FastfetchFont_display(ctx, field)
+			case "fonts":
+				return ec.fieldContext_FastfetchFont_fonts(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchFont", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_cpu(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_cpu(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CPU, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchCPU)
+	fc.Result = res
+	return ec.marshalNFastfetchCPU2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchCPU(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_cpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "cpu":
+				return ec.fieldContext_FastfetchCPU_cpu(ctx, field)
+			case "vendor":
+				return ec.fieldContext_FastfetchCPU_vendor(ctx, field)
+			case "packages":
+				return ec.fieldContext_FastfetchCPU_packages(ctx, field)
+			case "cores":
+				return ec.fieldContext_FastfetchCPU_cores(ctx, field)
+			case "frequency":
+				return ec.fieldContext_FastfetchCPU_frequency(ctx, field)
+			case "coreTypes":
+				return ec.fieldContext_FastfetchCPU_coreTypes(ctx, field)
+			case "temperature":
+				return ec.fieldContext_FastfetchCPU_temperature(ctx, field)
+			case "march":
+				return ec.fieldContext_FastfetchCPU_march(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchCPU", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_gpu(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_gpu(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.GPU, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchGPU)
+	fc.Result = res
+	return ec.marshalNFastfetchGPU2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchGPUᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_gpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "index":
+				return ec.fieldContext_FastfetchGPU_index(ctx, field)
+			case "coreCount":
+				return ec.fieldContext_FastfetchGPU_coreCount(ctx, field)
+			case "coreUsage":
+				return ec.fieldContext_FastfetchGPU_coreUsage(ctx, field)
+			case "memory":
+				return ec.fieldContext_FastfetchGPU_memory(ctx, field)
+			case "driver":
+				return ec.fieldContext_FastfetchGPU_driver(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchGPU_name(ctx, field)
+			case "temperature":
+				return ec.fieldContext_FastfetchGPU_temperature(ctx, field)
+			case "type":
+				return ec.fieldContext_FastfetchGPU_type(ctx, field)
+			case "vendor":
+				return ec.fieldContext_FastfetchGPU_vendor(ctx, field)
+			case "platformApi":
+				return ec.fieldContext_FastfetchGPU_platformApi(ctx, field)
+			case "frequency":
+				return ec.fieldContext_FastfetchGPU_frequency(ctx, field)
+			case "deviceId":
+				return ec.fieldContext_FastfetchGPU_deviceId(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchGPU", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_memory(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_memory(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Memory, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(models.FastfetchMemory)
+	fc.Result = res
+	return ec.marshalNFastfetchMemory2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchMemory(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_memory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "total":
+				return ec.fieldContext_FastfetchMemory_total(ctx, field)
+			case "used":
+				return ec.fieldContext_FastfetchMemory_used(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchMemory", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_swap(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_swap(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Swap, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchSwap)
+	fc.Result = res
+	return ec.marshalNFastfetchSwap2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchSwapᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_swap(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_FastfetchSwap_name(ctx, field)
+			case "used":
+				return ec.fieldContext_FastfetchSwap_used(ctx, field)
+			case "total":
+				return ec.fieldContext_FastfetchSwap_total(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchSwap", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_disk(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_disk(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Disk, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchDisk)
+	fc.Result = res
+	return ec.marshalNFastfetchDisk2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDiskᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_disk(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "bytes":
+				return ec.fieldContext_FastfetchDisk_bytes(ctx, field)
+			case "files":
+				return ec.fieldContext_FastfetchDisk_files(ctx, field)
+			case "filesystem":
+				return ec.fieldContext_FastfetchDisk_filesystem(ctx, field)
+			case "mountpoint":
+				return ec.fieldContext_FastfetchDisk_mountpoint(ctx, field)
+			case "mountFrom":
+				return ec.fieldContext_FastfetchDisk_mountFrom(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchDisk_name(ctx, field)
+			case "volumeType":
+				return ec.fieldContext_FastfetchDisk_volumeType(ctx, field)
+			case "createTime":
+				return ec.fieldContext_FastfetchDisk_createTime(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchDisk", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_localIp(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_localIp(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LocalIP, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchLocalIP)
+	fc.Result = res
+	return ec.marshalNFastfetchLocalIP2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchLocalIPᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_localIp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_FastfetchLocalIP_name(ctx, field)
+			case "defaultRoute":
+				return ec.fieldContext_FastfetchLocalIP_defaultRoute(ctx, field)
+			case "ipv4":
+				return ec.fieldContext_FastfetchLocalIP_ipv4(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchLocalIP", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_battery(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_battery(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Battery, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchBattery)
+	fc.Result = res
+	return ec.marshalNFastfetchBattery2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchBatteryᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_battery(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "capacity":
+				return ec.fieldContext_FastfetchBattery_capacity(ctx, field)
+			case "manufacturer":
+				return ec.fieldContext_FastfetchBattery_manufacturer(ctx, field)
+			case "manufactureDate":
+				return ec.fieldContext_FastfetchBattery_manufactureDate(ctx, field)
+			case "modelName":
+				return ec.fieldContext_FastfetchBattery_modelName(ctx, field)
+			case "status":
+				return ec.fieldContext_FastfetchBattery_status(ctx, field)
+			case "technology":
+				return ec.fieldContext_FastfetchBattery_technology(ctx, field)
+			case "serial":
+				return ec.fieldContext_FastfetchBattery_serial(ctx, field)
+			case "temperature":
+				return ec.fieldContext_FastfetchBattery_temperature(ctx, field)
+			case "cycleCount":
+				return ec.fieldContext_FastfetchBattery_cycleCount(ctx, field)
+			case "timeRemaining":
+				return ec.fieldContext_FastfetchBattery_timeRemaining(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchBattery", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_powerAdapter(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_powerAdapter(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PowerAdapter, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]models.FastfetchPowerAdapter)
+	fc.Result = res
+	return ec.marshalNFastfetchPowerAdapter2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPowerAdapterᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_powerAdapter(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "description":
+				return ec.fieldContext_FastfetchPowerAdapter_description(ctx, field)
+			case "manufacturer":
+				return ec.fieldContext_FastfetchPowerAdapter_manufacturer(ctx, field)
+			case "modelName":
+				return ec.fieldContext_FastfetchPowerAdapter_modelName(ctx, field)
+			case "name":
+				return ec.fieldContext_FastfetchPowerAdapter_name(ctx, field)
+			case "serial":
+				return ec.fieldContext_FastfetchPowerAdapter_serial(ctx, field)
+			case "watts":
+				return ec.fieldContext_FastfetchPowerAdapter_watts(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchPowerAdapter", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchResult_locale(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchResult_locale(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Locale, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchResult_locale(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_exe(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_exe(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Exe, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_exe(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_exeName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_exeName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExeName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_exeName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_exePath(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_exePath(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExePath, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_exePath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_pid(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_pid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_pid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_ppid(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_ppid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ppid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_ppid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_processName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_processName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProcessName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_processName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_prettyName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_prettyName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PrettyName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_prettyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchShell_tty(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchShell) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchShell_tty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Tty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchShell_tty(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchShell",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchStreamResult_data(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchStreamResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchStreamResult_data(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Data, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*models.FastfetchResult)
+	fc.Result = res
+	return ec.marshalOFastfetchResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchStreamResult_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchStreamResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "title":
+				return ec.fieldContext_FastfetchResult_title(ctx, field)
+			case "host":
+				return ec.fieldContext_FastfetchResult_host(ctx, field)
+			case "kernel":
+				return ec.fieldContext_FastfetchResult_kernel(ctx, field)
+			case "os":
+				return ec.fieldContext_FastfetchResult_os(ctx, field)
+			case "uptime":
+				return ec.fieldContext_FastfetchResult_uptime(ctx, field)
+			case "packages":
+				return ec.fieldContext_FastfetchResult_packages(ctx, field)
+			case "shell":
+				return ec.fieldContext_FastfetchResult_shell(ctx, field)
+			case "display":
+				return ec.fieldContext_FastfetchResult_display(ctx, field)
+			case "de":
+				return ec.fieldContext_FastfetchResult_de(ctx, field)
+			case "wm":
+				return ec.fieldContext_FastfetchResult_wm(ctx, field)
+			case "cursor":
+				return ec.fieldContext_FastfetchResult_cursor(ctx, field)
+			case "terminal":
+				return ec.fieldContext_FastfetchResult_terminal(ctx, field)
+			case "terminalFont":
+				return ec.fieldContext_FastfetchResult_terminalFont(ctx, field)
+			case "font":
+				return ec.fieldContext_FastfetchResult_font(ctx, field)
+			case "cpu":
+				return ec.fieldContext_FastfetchResult_cpu(ctx, field)
+			case "gpu":
+				return ec.fieldContext_FastfetchResult_gpu(ctx, field)
+			case "memory":
+				return ec.fieldContext_FastfetchResult_memory(ctx, field)
+			case "swap":
+				return ec.fieldContext_FastfetchResult_swap(ctx, field)
+			case "disk":
+				return ec.fieldContext_FastfetchResult_disk(ctx, field)
+			case "localIp":
+				return ec.fieldContext_FastfetchResult_localIp(ctx, field)
+			case "battery":
+				return ec.fieldContext_FastfetchResult_battery(ctx, field)
+			case "powerAdapter":
+				return ec.fieldContext_FastfetchResult_powerAdapter(ctx, field)
+			case "locale":
+				return ec.fieldContext_FastfetchResult_locale(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchStreamResult_message(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchStreamResult) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchStreamResult_message(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Message, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchStreamResult_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchStreamResult",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchSwap_name(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchSwap) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchSwap_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchSwap_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchSwap",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchSwap_used(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchSwap) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchSwap_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchSwap_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchSwap",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchSwap_total(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchSwap) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchSwap_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchSwap_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchSwap",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_processName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_processName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProcessName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_processName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_exe(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_exe(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Exe, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_exe(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_exeName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_exeName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExeName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_exeName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_exePath(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_exePath(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExePath, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_exePath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_pid(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_pid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_pid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_ppid(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_ppid(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ppid, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_ppid(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_prettyName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_prettyName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PrettyName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_prettyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminal_tty(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminal) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminal_tty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Tty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminal_tty(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminal",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminalFont_font(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminalFont) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminalFont_font(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Font, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Font)
+	fc.Result = res
+	return ec.marshalOFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFont(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminalFont_font(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminalFont",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_Font_name(ctx, field)
+			case "size":
+				return ec.fieldContext_Font_size(ctx, field)
+			case "styles":
+				return ec.fieldContext_Font_styles(ctx, field)
+			case "pretty":
+				return ec.fieldContext_Font_pretty(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Font", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTerminalFont_fallback(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTerminalFont) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTerminalFont_fallback(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Fallback, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Fallback)
+	fc.Result = res
+	return ec.marshalOFallback2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFallback(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTerminalFont_fallback(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTerminalFont",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "name":
+				return ec.fieldContext_Fallback_name(ctx, field)
+			case "size":
+				return ec.fieldContext_Fallback_size(ctx, field)
+			case "styles":
+				return ec.fieldContext_Fallback_styles(ctx, field)
+			case "pretty":
+				return ec.fieldContext_Fallback_pretty(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Fallback", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_userName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_userName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UserName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_userName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_fullUserName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_fullUserName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FullUserName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_fullUserName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_hostName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_hostName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HostName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_hostName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_homeDir(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_homeDir(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.HomeDir, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_homeDir(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_exePath(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_exePath(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ExePath, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_exePath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchTitle_userShell(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchTitle) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchTitle_userShell(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UserShell, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchTitle_userShell(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchTitle",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchUptime_uptime(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchUptime) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchUptime_uptime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Uptime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchUptime_uptime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchUptime",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchUptime_bootTime(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchUptime) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchUptime_bootTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.FastfetchUptime().BootTime(rctx, obj)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalNTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchUptime_bootTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchUptime",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Time does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchWM_processName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchWM) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchWM_processName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProcessName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchWM_processName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchWM",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchWM_prettyName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchWM) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchWM_prettyName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PrettyName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchWM_prettyName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchWM",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchWM_protocolName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchWM) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchWM_protocolName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProtocolName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchWM_protocolName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchWM",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchWM_pluginName(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchWM) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchWM_pluginName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PluginName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchWM_pluginName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchWM",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _FastfetchWM_version(ctx context.Context, field graphql.CollectedField, obj *models.FastfetchWM) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FastfetchWM_version(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Version, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FastfetchWM_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FastfetchWM",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _FiveMinute_id(ctx context.Context, field graphql.CollectedField, obj *models.FiveMinute) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_FiveMinute_id(ctx, field)
 	if err != nil {
@@ -1634,7 +12687,7 @@ func (ec *executionContext) _FiveMinute_date(ctx context.Context, field graphql.
 	}
 	res := resTmp.(models.Date)
 	fc.Result = res
-	return ec.marshalNDate2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDate(ctx, field.Selections, res)
+	return ec.marshalNDate2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FiveMinute_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1686,7 +12739,7 @@ func (ec *executionContext) _FiveMinute_time(ctx context.Context, field graphql.
 	}
 	res := resTmp.(models.TimeData)
 	fc.Result = res
-	return ec.marshalNTimeData2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTimeData(ctx, field.Selections, res)
+	return ec.marshalNTimeData2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTimeData(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FiveMinute_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1840,6 +12893,387 @@ func (ec *executionContext) fieldContext_FiveMinute_tx(_ context.Context, field 
 	return fc, nil
 }
 
+func (ec *executionContext) _Font_name(ctx context.Context, field graphql.CollectedField, obj *models.Font) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Font_name(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Name, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Font_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Font",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Font_size(ctx context.Context, field graphql.CollectedField, obj *models.Font) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Font_size(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Size, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Font_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Font",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Font_styles(ctx context.Context, field graphql.CollectedField, obj *models.Font) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Font_styles(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Styles, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]*string)
+	fc.Result = res
+	return ec.marshalOString2ᚕᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Font_styles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Font",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Font_pretty(ctx context.Context, field graphql.CollectedField, obj *models.Font) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Font_pretty(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Pretty, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalOString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Font_pretty(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Font",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Frequency_base(ctx context.Context, field graphql.CollectedField, obj *models.Frequency) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Frequency_base(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Base, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Frequency_base(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Frequency",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Frequency_max(ctx context.Context, field graphql.CollectedField, obj *models.Frequency) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Frequency_max(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Max, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Frequency_max(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Frequency",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _GpuMemory_dedicated(ctx context.Context, field graphql.CollectedField, obj *models.GpuMemory) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_GpuMemory_dedicated(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Dedicated, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Dedicated)
+	fc.Result = res
+	return ec.marshalODedicated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDedicated(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_GpuMemory_dedicated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "GpuMemory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "total":
+				return ec.fieldContext_Dedicated_total(ctx, field)
+			case "used":
+				return ec.fieldContext_Dedicated_used(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Dedicated", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _GpuMemory_shared(ctx context.Context, field graphql.CollectedField, obj *models.GpuMemory) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_GpuMemory_shared(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Shared, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(models.Shared)
+	fc.Result = res
+	return ec.marshalOShared2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐShared(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_GpuMemory_shared(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "GpuMemory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "total":
+				return ec.fieldContext_Shared_total(ctx, field)
+			case "used":
+				return ec.fieldContext_Shared_used(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Shared", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _GpuMemory_type(ctx context.Context, field graphql.CollectedField, obj *models.GpuMemory) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_GpuMemory_type(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Type, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_GpuMemory_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "GpuMemory",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Interface_name(ctx context.Context, field graphql.CollectedField, obj *models.Interface) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Interface_name(ctx, field)
 	if err != nil {
@@ -1953,7 +13387,7 @@ func (ec *executionContext) _Interface_created(ctx context.Context, field graphq
 	}
 	res := resTmp.(models.Created)
 	fc.Result = res
-	return ec.marshalNCreated2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐCreated(ctx, field.Selections, res)
+	return ec.marshalNCreated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐCreated(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Interface_created(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2003,7 +13437,7 @@ func (ec *executionContext) _Interface_updated(ctx context.Context, field graphq
 	}
 	res := resTmp.(models.Updated)
 	fc.Result = res
-	return ec.marshalNUpdated2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐUpdated(ctx, field.Selections, res)
+	return ec.marshalNUpdated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐUpdated(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Interface_updated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2055,7 +13489,7 @@ func (ec *executionContext) _Interface_traffic(ctx context.Context, field graphq
 	}
 	res := resTmp.(models.Traffic)
 	fc.Result = res
-	return ec.marshalNTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTraffic(ctx, field.Selections, res)
+	return ec.marshalNTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTraffic(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Interface_traffic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2159,7 +13593,7 @@ func (ec *executionContext) _InterfaceResult_total(ctx context.Context, field gr
 	}
 	res := resTmp.(models.Total)
 	fc.Result = res
-	return ec.marshalNTotal2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTotal(ctx, field.Selections, res)
+	return ec.marshalNTotal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTotal(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_InterfaceResult_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2209,7 +13643,7 @@ func (ec *executionContext) _InterfaceResult_average(ctx context.Context, field 
 	}
 	res := resTmp.(models.EstimatedTraffic)
 	fc.Result = res
-	return ec.marshalNEstimatedTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
+	return ec.marshalNEstimatedTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_InterfaceResult_average(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2261,7 +13695,7 @@ func (ec *executionContext) _InterfaceResult_monthly(ctx context.Context, field 
 	}
 	res := resTmp.(models.EstimatedTraffic)
 	fc.Result = res
-	return ec.marshalNEstimatedTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
+	return ec.marshalNEstimatedTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_InterfaceResult_monthly(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2313,7 +13747,7 @@ func (ec *executionContext) _InterfaceResult_traffics(ctx context.Context, field
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_InterfaceResult_traffics(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2340,6 +13774,88 @@ func (ec *executionContext) fieldContext_InterfaceResult_traffics(_ context.Cont
 				return ec.fieldContext_Day_averageRate(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Day", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ManufactureDate_year(ctx context.Context, field graphql.CollectedField, obj *models.ManufactureDate) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ManufactureDate_year(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Year, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ManufactureDate_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManufactureDate",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ManufactureDate_week(ctx context.Context, field graphql.CollectedField, obj *models.ManufactureDate) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ManufactureDate_week(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Week, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ManufactureDate_week(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ManufactureDate",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
 		},
 	}
 	return fc, nil
@@ -2433,6 +13949,120 @@ func (ec *executionContext) fieldContext_Query_ping(_ context.Context, field gra
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_fastfetch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_fastfetch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		directive0 := func(rctx context.Context) (interface{}, error) {
+			ctx = rctx // use context from middleware stack in children
+			return ec.resolvers.Query().Fastfetch(rctx)
+		}
+
+		directive1 := func(ctx context.Context) (interface{}, error) {
+			if ec.directives.Protected == nil {
+				var zeroVal *models.FastfetchResult
+				return zeroVal, errors.New("directive protected is not implemented")
+			}
+			return ec.directives.Protected(ctx, nil, directive0)
+		}
+
+		tmp, err := directive1(rctx)
+		if err != nil {
+			return nil, graphql.ErrorOnPath(ctx, err)
+		}
+		if tmp == nil {
+			return nil, nil
+		}
+		if data, ok := tmp.(*models.FastfetchResult); ok {
+			return data, nil
+		}
+		return nil, fmt.Errorf(`unexpected type %T from directive, should be *github.com/ariefsn/vps/models.FastfetchResult`, tmp)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.FastfetchResult)
+	fc.Result = res
+	return ec.marshalNFastfetchResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchResult(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_fastfetch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "title":
+				return ec.fieldContext_FastfetchResult_title(ctx, field)
+			case "host":
+				return ec.fieldContext_FastfetchResult_host(ctx, field)
+			case "kernel":
+				return ec.fieldContext_FastfetchResult_kernel(ctx, field)
+			case "os":
+				return ec.fieldContext_FastfetchResult_os(ctx, field)
+			case "uptime":
+				return ec.fieldContext_FastfetchResult_uptime(ctx, field)
+			case "packages":
+				return ec.fieldContext_FastfetchResult_packages(ctx, field)
+			case "shell":
+				return ec.fieldContext_FastfetchResult_shell(ctx, field)
+			case "display":
+				return ec.fieldContext_FastfetchResult_display(ctx, field)
+			case "de":
+				return ec.fieldContext_FastfetchResult_de(ctx, field)
+			case "wm":
+				return ec.fieldContext_FastfetchResult_wm(ctx, field)
+			case "cursor":
+				return ec.fieldContext_FastfetchResult_cursor(ctx, field)
+			case "terminal":
+				return ec.fieldContext_FastfetchResult_terminal(ctx, field)
+			case "terminalFont":
+				return ec.fieldContext_FastfetchResult_terminalFont(ctx, field)
+			case "font":
+				return ec.fieldContext_FastfetchResult_font(ctx, field)
+			case "cpu":
+				return ec.fieldContext_FastfetchResult_cpu(ctx, field)
+			case "gpu":
+				return ec.fieldContext_FastfetchResult_gpu(ctx, field)
+			case "memory":
+				return ec.fieldContext_FastfetchResult_memory(ctx, field)
+			case "swap":
+				return ec.fieldContext_FastfetchResult_swap(ctx, field)
+			case "disk":
+				return ec.fieldContext_FastfetchResult_disk(ctx, field)
+			case "localIp":
+				return ec.fieldContext_FastfetchResult_localIp(ctx, field)
+			case "battery":
+				return ec.fieldContext_FastfetchResult_battery(ctx, field)
+			case "powerAdapter":
+				return ec.fieldContext_FastfetchResult_powerAdapter(ctx, field)
+			case "locale":
+				return ec.fieldContext_FastfetchResult_locale(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchResult", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_vnstat(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_vnstat(ctx, field)
 	if err != nil {
@@ -2483,7 +14113,7 @@ func (ec *executionContext) _Query_vnstat(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(*models.VnstatResult)
 	fc.Result = res
-	return ec.marshalNVnstatResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatResult(ctx, field.Selections, res)
+	return ec.marshalNVnstatResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_vnstat(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -2653,6 +14283,390 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 	return fc, nil
 }
 
+func (ec *executionContext) _Resolution_width(ctx context.Context, field graphql.CollectedField, obj *models.Resolution) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Resolution_width(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Width, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Resolution_width(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resolution",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resolution_height(ctx context.Context, field graphql.CollectedField, obj *models.Resolution) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Resolution_height(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Height, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Resolution_height(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resolution",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Resolution_refreshRate(ctx context.Context, field graphql.CollectedField, obj *models.Resolution) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Resolution_refreshRate(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.RefreshRate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalOFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Resolution_refreshRate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Resolution",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Shared_total(ctx context.Context, field graphql.CollectedField, obj *models.Shared) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Shared_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int64)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Shared_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Shared",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Shared_used(ctx context.Context, field graphql.CollectedField, obj *models.Shared) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Shared_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int64)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Shared_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Shared",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Size_width(ctx context.Context, field graphql.CollectedField, obj *models.Size) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Size_width(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Width, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Size_width(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Size",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Size_height(ctx context.Context, field graphql.CollectedField, obj *models.Size) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Size_height(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Height, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalOInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Size_height(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Size",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subscription_fastfetch(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subscription_fastfetch(ctx, field)
+	if err != nil {
+		return nil
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = nil
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		directive0 := func(rctx context.Context) (interface{}, error) {
+			ctx = rctx // use context from middleware stack in children
+			return ec.resolvers.Subscription().Fastfetch(rctx, fc.Args["input"].(models.FastfetchStreamInput))
+		}
+
+		directive1 := func(ctx context.Context) (interface{}, error) {
+			if ec.directives.Protected == nil {
+				var zeroVal *models.FastfetchStreamResult
+				return zeroVal, errors.New("directive protected is not implemented")
+			}
+			return ec.directives.Protected(ctx, nil, directive0)
+		}
+
+		tmp, err := directive1(rctx)
+		if err != nil {
+			return nil, graphql.ErrorOnPath(ctx, err)
+		}
+		if tmp == nil {
+			return nil, nil
+		}
+		if data, ok := tmp.(<-chan *models.FastfetchStreamResult); ok {
+			return data, nil
+		}
+		return nil, fmt.Errorf(`unexpected type %T from directive, should be <-chan *github.com/ariefsn/vps/models.FastfetchStreamResult`, tmp)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return nil
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return nil
+	}
+	return func(ctx context.Context) graphql.Marshaler {
+		select {
+		case res, ok := <-resTmp.(<-chan *models.FastfetchStreamResult):
+			if !ok {
+				return nil
+			}
+			return graphql.WriterFunc(func(w io.Writer) {
+				w.Write([]byte{'{'})
+				graphql.MarshalString(field.Alias).MarshalGQL(w)
+				w.Write([]byte{':'})
+				ec.marshalNFastfetchStreamResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchStreamResult(ctx, field.Selections, res).MarshalGQL(w)
+				w.Write([]byte{'}'})
+			})
+		case <-ctx.Done():
+			return nil
+		}
+	}
+}
+
+func (ec *executionContext) fieldContext_Subscription_fastfetch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subscription",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "data":
+				return ec.fieldContext_FastfetchStreamResult_data(ctx, field)
+			case "message":
+				return ec.fieldContext_FastfetchStreamResult_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type FastfetchStreamResult", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Subscription_fastfetch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Subscription_vnstat(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
 	fc, err := ec.fieldContext_Subscription_vnstat(ctx, field)
 	if err != nil {
@@ -2711,7 +14725,7 @@ func (ec *executionContext) _Subscription_vnstat(ctx context.Context, field grap
 				w.Write([]byte{'{'})
 				graphql.MarshalString(field.Alias).MarshalGQL(w)
 				w.Write([]byte{':'})
-				ec.marshalNVnstatStreamResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatStreamResult(ctx, field.Selections, res).MarshalGQL(w)
+				ec.marshalNVnstatStreamResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatStreamResult(ctx, field.Selections, res).MarshalGQL(w)
 				w.Write([]byte{'}'})
 			})
 		case <-ctx.Done():
@@ -2954,7 +14968,7 @@ func (ec *executionContext) _Traffic_total(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(models.Total)
 	fc.Result = res
-	return ec.marshalNTotal2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTotal(ctx, field.Selections, res)
+	return ec.marshalNTotal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTotal(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3004,7 +15018,7 @@ func (ec *executionContext) _Traffic_fiveMinute(ctx context.Context, field graph
 	}
 	res := resTmp.([]models.FiveMinute)
 	fc.Result = res
-	return ec.marshalNFiveMinute2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐFiveMinuteᚄ(ctx, field.Selections, res)
+	return ec.marshalNFiveMinute2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFiveMinuteᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_fiveMinute(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3062,7 +15076,7 @@ func (ec *executionContext) _Traffic_hour(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_hour(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3122,7 +15136,7 @@ func (ec *executionContext) _Traffic_day(ctx context.Context, field graphql.Coll
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_day(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3182,7 +15196,7 @@ func (ec *executionContext) _Traffic_month(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3242,7 +15256,7 @@ func (ec *executionContext) _Traffic_top(ctx context.Context, field graphql.Coll
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_top(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3302,7 +15316,7 @@ func (ec *executionContext) _Traffic_year(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.([]models.Day)
 	fc.Result = res
-	return ec.marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
+	return ec.marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Traffic_year(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3362,7 +15376,7 @@ func (ec *executionContext) _Updated_date(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(models.Date)
 	fc.Result = res
-	return ec.marshalNDate2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDate(ctx, field.Selections, res)
+	return ec.marshalNDate2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Updated_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3414,7 +15428,7 @@ func (ec *executionContext) _Updated_time(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(models.TimeData)
 	fc.Result = res
-	return ec.marshalNTimeData2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTimeData(ctx, field.Selections, res)
+	return ec.marshalNTimeData2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTimeData(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Updated_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3470,6 +15484,170 @@ func (ec *executionContext) _Updated_timestamp(ctx context.Context, field graphq
 func (ec *executionContext) fieldContext_Updated_timestamp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Updated",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_available(ctx context.Context, field graphql.CollectedField, obj *models.Usage) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Usage_available(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Available, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Usage_available(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_free(ctx context.Context, field graphql.CollectedField, obj *models.Usage) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Usage_free(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Free, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Usage_free(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_total(ctx context.Context, field graphql.CollectedField, obj *models.Usage) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Usage_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Usage_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_used(ctx context.Context, field graphql.CollectedField, obj *models.Usage) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Usage_used(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Used, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(int64)
+	fc.Result = res
+	return ec.marshalOInt2int64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Usage_used(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -3596,7 +15774,7 @@ func (ec *executionContext) _Vnstat_interfaces(ctx context.Context, field graphq
 	}
 	res := resTmp.([]models.Interface)
 	fc.Result = res
-	return ec.marshalNInterface2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceᚄ(ctx, field.Selections, res)
+	return ec.marshalNInterface2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Vnstat_interfaces(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3740,7 +15918,7 @@ func (ec *executionContext) _VnstatResult_total(ctx context.Context, field graph
 	}
 	res := resTmp.(models.Total)
 	fc.Result = res
-	return ec.marshalNTotal2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTotal(ctx, field.Selections, res)
+	return ec.marshalNTotal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTotal(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VnstatResult_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3834,7 +16012,7 @@ func (ec *executionContext) _VnstatResult_interfaces(ctx context.Context, field 
 	}
 	res := resTmp.([]models.InterfaceResult)
 	fc.Result = res
-	return ec.marshalNInterfaceResult2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceResultᚄ(ctx, field.Selections, res)
+	return ec.marshalNInterfaceResult2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceResultᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VnstatResult_interfaces(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3890,7 +16068,7 @@ func (ec *executionContext) _VnstatResult_estimated(ctx context.Context, field g
 	}
 	res := resTmp.(models.EstimatedTraffic)
 	fc.Result = res
-	return ec.marshalNEstimatedTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
+	return ec.marshalNEstimatedTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐEstimatedTraffic(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VnstatResult_estimated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3939,7 +16117,7 @@ func (ec *executionContext) _VnstatStreamResult_data(ctx context.Context, field 
 	}
 	res := resTmp.(*models.VnstatResult)
 	fc.Result = res
-	return ec.marshalOVnstatResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatResult(ctx, field.Selections, res)
+	return ec.marshalOVnstatResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatResult(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_VnstatStreamResult_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5783,6 +17961,33 @@ func (ec *executionContext) fieldContext___Type_specifiedByURL(_ context.Context
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputFastfetchStreamInput(ctx context.Context, obj interface{}) (models.FastfetchStreamInput, error) {
+	var it models.FastfetchStreamInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"interval"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "interval":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("interval"))
+			data, err := ec.unmarshalNInt2int(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Interval = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputVnstatInput(ctx context.Context, obj interface{}) (models.VnstatInput, error) {
 	var it models.VnstatInput
 	asMap := map[string]interface{}{}
@@ -5799,7 +18004,7 @@ func (ec *executionContext) unmarshalInputVnstatInput(ctx context.Context, obj i
 		switch k {
 		case "period":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("period"))
-			data, err := ec.unmarshalNPeriod2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐPeriod(ctx, v)
+			data, err := ec.unmarshalNPeriod2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐPeriod(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -5833,7 +18038,7 @@ func (ec *executionContext) unmarshalInputVnstatStreamInput(ctx context.Context,
 		switch k {
 		case "period":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("period"))
-			data, err := ec.unmarshalNPeriod2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐPeriod(ctx, v)
+			data, err := ec.unmarshalNPeriod2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐPeriod(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -5865,6 +18070,46 @@ func (ec *executionContext) unmarshalInputVnstatStreamInput(ctx context.Context,
 // endregion ************************** interface.gotpl ***************************
 
 // region    **************************** object.gotpl ****************************
+
+var coreInfoImplementors = []string{"CoreInfo"}
+
+func (ec *executionContext) _CoreInfo(ctx context.Context, sel ast.SelectionSet, obj *models.CoreInfo) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, coreInfoImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CoreInfo")
+		case "physical":
+			out.Values[i] = ec._CoreInfo_physical(ctx, field, obj)
+		case "logical":
+			out.Values[i] = ec._CoreInfo_logical(ctx, field, obj)
+		case "online":
+			out.Values[i] = ec._CoreInfo_online(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
 
 var createdImplementors = []string{"Created"}
 
@@ -6019,6 +18264,118 @@ func (ec *executionContext) _Day(ctx context.Context, sel ast.SelectionSet, obj 
 	return out
 }
 
+var dedicatedImplementors = []string{"Dedicated"}
+
+func (ec *executionContext) _Dedicated(ctx context.Context, sel ast.SelectionSet, obj *models.Dedicated) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, dedicatedImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Dedicated")
+		case "total":
+			out.Values[i] = ec._Dedicated_total(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._Dedicated_used(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var defaultRouteImplementors = []string{"DefaultRoute"}
+
+func (ec *executionContext) _DefaultRoute(ctx context.Context, sel ast.SelectionSet, obj *models.DefaultRoute) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, defaultRouteImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DefaultRoute")
+		case "ipv4":
+			out.Values[i] = ec._DefaultRoute_ipv4(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var diskFilesImplementors = []string{"DiskFiles"}
+
+func (ec *executionContext) _DiskFiles(ctx context.Context, sel ast.SelectionSet, obj *models.DiskFiles) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, diskFilesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("DiskFiles")
+		case "total":
+			out.Values[i] = ec._DiskFiles_total(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._DiskFiles_used(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var estimatedTrafficImplementors = []string{"EstimatedTraffic"}
 
 func (ec *executionContext) _EstimatedTraffic(ctx context.Context, sel ast.SelectionSet, obj *models.EstimatedTraffic) graphql.Marshaler {
@@ -6045,6 +18402,1401 @@ func (ec *executionContext) _EstimatedTraffic(ctx context.Context, sel ast.Selec
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fallbackImplementors = []string{"Fallback"}
+
+func (ec *executionContext) _Fallback(ctx context.Context, sel ast.SelectionSet, obj *models.Fallback) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fallbackImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Fallback")
+		case "name":
+			out.Values[i] = ec._Fallback_name(ctx, field, obj)
+		case "size":
+			out.Values[i] = ec._Fallback_size(ctx, field, obj)
+		case "styles":
+			out.Values[i] = ec._Fallback_styles(ctx, field, obj)
+		case "pretty":
+			out.Values[i] = ec._Fallback_pretty(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchBatteryImplementors = []string{"FastfetchBattery"}
+
+func (ec *executionContext) _FastfetchBattery(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchBattery) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchBatteryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchBattery")
+		case "capacity":
+			out.Values[i] = ec._FastfetchBattery_capacity(ctx, field, obj)
+		case "manufacturer":
+			out.Values[i] = ec._FastfetchBattery_manufacturer(ctx, field, obj)
+		case "manufactureDate":
+			out.Values[i] = ec._FastfetchBattery_manufactureDate(ctx, field, obj)
+		case "modelName":
+			out.Values[i] = ec._FastfetchBattery_modelName(ctx, field, obj)
+		case "status":
+			out.Values[i] = ec._FastfetchBattery_status(ctx, field, obj)
+		case "technology":
+			out.Values[i] = ec._FastfetchBattery_technology(ctx, field, obj)
+		case "serial":
+			out.Values[i] = ec._FastfetchBattery_serial(ctx, field, obj)
+		case "temperature":
+			out.Values[i] = ec._FastfetchBattery_temperature(ctx, field, obj)
+		case "cycleCount":
+			out.Values[i] = ec._FastfetchBattery_cycleCount(ctx, field, obj)
+		case "timeRemaining":
+			out.Values[i] = ec._FastfetchBattery_timeRemaining(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchCPUImplementors = []string{"FastfetchCPU"}
+
+func (ec *executionContext) _FastfetchCPU(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchCPU) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchCPUImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchCPU")
+		case "cpu":
+			out.Values[i] = ec._FastfetchCPU_cpu(ctx, field, obj)
+		case "vendor":
+			out.Values[i] = ec._FastfetchCPU_vendor(ctx, field, obj)
+		case "packages":
+			out.Values[i] = ec._FastfetchCPU_packages(ctx, field, obj)
+		case "cores":
+			out.Values[i] = ec._FastfetchCPU_cores(ctx, field, obj)
+		case "frequency":
+			out.Values[i] = ec._FastfetchCPU_frequency(ctx, field, obj)
+		case "coreTypes":
+			out.Values[i] = ec._FastfetchCPU_coreTypes(ctx, field, obj)
+		case "temperature":
+			out.Values[i] = ec._FastfetchCPU_temperature(ctx, field, obj)
+		case "march":
+			out.Values[i] = ec._FastfetchCPU_march(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchCursorImplementors = []string{"FastfetchCursor"}
+
+func (ec *executionContext) _FastfetchCursor(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchCursor) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchCursorImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchCursor")
+		case "theme":
+			out.Values[i] = ec._FastfetchCursor_theme(ctx, field, obj)
+		case "size":
+			out.Values[i] = ec._FastfetchCursor_size(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchDEImplementors = []string{"FastfetchDE"}
+
+func (ec *executionContext) _FastfetchDE(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchDE) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchDEImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchDE")
+		case "processName":
+			out.Values[i] = ec._FastfetchDE_processName(ctx, field, obj)
+		case "prettyName":
+			out.Values[i] = ec._FastfetchDE_prettyName(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchDE_version(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchDiskImplementors = []string{"FastfetchDisk"}
+
+func (ec *executionContext) _FastfetchDisk(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchDisk) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchDiskImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchDisk")
+		case "bytes":
+			out.Values[i] = ec._FastfetchDisk_bytes(ctx, field, obj)
+		case "files":
+			out.Values[i] = ec._FastfetchDisk_files(ctx, field, obj)
+		case "filesystem":
+			out.Values[i] = ec._FastfetchDisk_filesystem(ctx, field, obj)
+		case "mountpoint":
+			out.Values[i] = ec._FastfetchDisk_mountpoint(ctx, field, obj)
+		case "mountFrom":
+			out.Values[i] = ec._FastfetchDisk_mountFrom(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchDisk_name(ctx, field, obj)
+		case "volumeType":
+			out.Values[i] = ec._FastfetchDisk_volumeType(ctx, field, obj)
+		case "createTime":
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FastfetchDisk_createTime(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchDisplayImplementors = []string{"FastfetchDisplay"}
+
+func (ec *executionContext) _FastfetchDisplay(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchDisplay) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchDisplayImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchDisplay")
+		case "id":
+			out.Values[i] = ec._FastfetchDisplay_id(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchDisplay_name(ctx, field, obj)
+		case "primary":
+			out.Values[i] = ec._FastfetchDisplay_primary(ctx, field, obj)
+		case "output":
+			out.Values[i] = ec._FastfetchDisplay_output(ctx, field, obj)
+		case "scaled":
+			out.Values[i] = ec._FastfetchDisplay_scaled(ctx, field, obj)
+		case "preferred":
+			out.Values[i] = ec._FastfetchDisplay_preferred(ctx, field, obj)
+		case "physical":
+			out.Values[i] = ec._FastfetchDisplay_physical(ctx, field, obj)
+		case "rotation":
+			out.Values[i] = ec._FastfetchDisplay_rotation(ctx, field, obj)
+		case "bitDepth":
+			out.Values[i] = ec._FastfetchDisplay_bitDepth(ctx, field, obj)
+		case "hdrStatus":
+			out.Values[i] = ec._FastfetchDisplay_hdrStatus(ctx, field, obj)
+		case "type":
+			out.Values[i] = ec._FastfetchDisplay_type(ctx, field, obj)
+		case "manufactureDate":
+			out.Values[i] = ec._FastfetchDisplay_manufactureDate(ctx, field, obj)
+		case "serial":
+			out.Values[i] = ec._FastfetchDisplay_serial(ctx, field, obj)
+		case "platformApi":
+			out.Values[i] = ec._FastfetchDisplay_platformApi(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchFontImplementors = []string{"FastfetchFont"}
+
+func (ec *executionContext) _FastfetchFont(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchFont) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchFontImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchFont")
+		case "display":
+			out.Values[i] = ec._FastfetchFont_display(ctx, field, obj)
+		case "fonts":
+			out.Values[i] = ec._FastfetchFont_fonts(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchGPUImplementors = []string{"FastfetchGPU"}
+
+func (ec *executionContext) _FastfetchGPU(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchGPU) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchGPUImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchGPU")
+		case "index":
+			out.Values[i] = ec._FastfetchGPU_index(ctx, field, obj)
+		case "coreCount":
+			out.Values[i] = ec._FastfetchGPU_coreCount(ctx, field, obj)
+		case "coreUsage":
+			out.Values[i] = ec._FastfetchGPU_coreUsage(ctx, field, obj)
+		case "memory":
+			out.Values[i] = ec._FastfetchGPU_memory(ctx, field, obj)
+		case "driver":
+			out.Values[i] = ec._FastfetchGPU_driver(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchGPU_name(ctx, field, obj)
+		case "temperature":
+			out.Values[i] = ec._FastfetchGPU_temperature(ctx, field, obj)
+		case "type":
+			out.Values[i] = ec._FastfetchGPU_type(ctx, field, obj)
+		case "vendor":
+			out.Values[i] = ec._FastfetchGPU_vendor(ctx, field, obj)
+		case "platformApi":
+			out.Values[i] = ec._FastfetchGPU_platformApi(ctx, field, obj)
+		case "frequency":
+			out.Values[i] = ec._FastfetchGPU_frequency(ctx, field, obj)
+		case "deviceId":
+			out.Values[i] = ec._FastfetchGPU_deviceId(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchHostImplementors = []string{"FastfetchHost"}
+
+func (ec *executionContext) _FastfetchHost(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchHost) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchHostImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchHost")
+		case "family":
+			out.Values[i] = ec._FastfetchHost_family(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchHost_name(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchHost_version(ctx, field, obj)
+		case "sku":
+			out.Values[i] = ec._FastfetchHost_sku(ctx, field, obj)
+		case "vendor":
+			out.Values[i] = ec._FastfetchHost_vendor(ctx, field, obj)
+		case "serial":
+			out.Values[i] = ec._FastfetchHost_serial(ctx, field, obj)
+		case "uuid":
+			out.Values[i] = ec._FastfetchHost_uuid(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchKernelImplementors = []string{"FastfetchKernel"}
+
+func (ec *executionContext) _FastfetchKernel(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchKernel) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchKernelImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchKernel")
+		case "architecture":
+			out.Values[i] = ec._FastfetchKernel_architecture(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchKernel_name(ctx, field, obj)
+		case "release":
+			out.Values[i] = ec._FastfetchKernel_release(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchKernel_version(ctx, field, obj)
+		case "displayVersion":
+			out.Values[i] = ec._FastfetchKernel_displayVersion(ctx, field, obj)
+		case "pageSize":
+			out.Values[i] = ec._FastfetchKernel_pageSize(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchLocalIPImplementors = []string{"FastfetchLocalIP"}
+
+func (ec *executionContext) _FastfetchLocalIP(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchLocalIP) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchLocalIPImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchLocalIP")
+		case "name":
+			out.Values[i] = ec._FastfetchLocalIP_name(ctx, field, obj)
+		case "defaultRoute":
+			out.Values[i] = ec._FastfetchLocalIP_defaultRoute(ctx, field, obj)
+		case "ipv4":
+			out.Values[i] = ec._FastfetchLocalIP_ipv4(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchMemoryImplementors = []string{"FastfetchMemory"}
+
+func (ec *executionContext) _FastfetchMemory(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchMemory) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchMemoryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchMemory")
+		case "total":
+			out.Values[i] = ec._FastfetchMemory_total(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._FastfetchMemory_used(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchOSImplementors = []string{"FastfetchOS"}
+
+func (ec *executionContext) _FastfetchOS(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchOS) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchOSImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchOS")
+		case "buildID":
+			out.Values[i] = ec._FastfetchOS_buildID(ctx, field, obj)
+		case "codename":
+			out.Values[i] = ec._FastfetchOS_codename(ctx, field, obj)
+		case "id":
+			out.Values[i] = ec._FastfetchOS_id(ctx, field, obj)
+		case "idLike":
+			out.Values[i] = ec._FastfetchOS_idLike(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchOS_name(ctx, field, obj)
+		case "prettyName":
+			out.Values[i] = ec._FastfetchOS_prettyName(ctx, field, obj)
+		case "variant":
+			out.Values[i] = ec._FastfetchOS_variant(ctx, field, obj)
+		case "variantID":
+			out.Values[i] = ec._FastfetchOS_variantID(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchOS_version(ctx, field, obj)
+		case "versionID":
+			out.Values[i] = ec._FastfetchOS_versionID(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchPackagesImplementors = []string{"FastfetchPackages"}
+
+func (ec *executionContext) _FastfetchPackages(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchPackages) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchPackagesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchPackages")
+		case "all":
+			out.Values[i] = ec._FastfetchPackages_all(ctx, field, obj)
+		case "brew":
+			out.Values[i] = ec._FastfetchPackages_brew(ctx, field, obj)
+		case "brewCask":
+			out.Values[i] = ec._FastfetchPackages_brewCask(ctx, field, obj)
+		case "macports":
+			out.Values[i] = ec._FastfetchPackages_macports(ctx, field, obj)
+		case "dpkg":
+			out.Values[i] = ec._FastfetchPackages_dpkg(ctx, field, obj)
+		case "pacman":
+			out.Values[i] = ec._FastfetchPackages_pacman(ctx, field, obj)
+		case "rpm":
+			out.Values[i] = ec._FastfetchPackages_rpm(ctx, field, obj)
+		case "snap":
+			out.Values[i] = ec._FastfetchPackages_snap(ctx, field, obj)
+		case "winget":
+			out.Values[i] = ec._FastfetchPackages_winget(ctx, field, obj)
+		case "amSystem":
+			out.Values[i] = ec._FastfetchPackages_amSystem(ctx, field, obj)
+		case "amUser":
+			out.Values[i] = ec._FastfetchPackages_amUser(ctx, field, obj)
+		case "apk":
+			out.Values[i] = ec._FastfetchPackages_apk(ctx, field, obj)
+		case "choco":
+			out.Values[i] = ec._FastfetchPackages_choco(ctx, field, obj)
+		case "emerge":
+			out.Values[i] = ec._FastfetchPackages_emerge(ctx, field, obj)
+		case "eopkg":
+			out.Values[i] = ec._FastfetchPackages_eopkg(ctx, field, obj)
+		case "flatpakSystem":
+			out.Values[i] = ec._FastfetchPackages_flatpakSystem(ctx, field, obj)
+		case "flatpakUser":
+			out.Values[i] = ec._FastfetchPackages_flatpakUser(ctx, field, obj)
+		case "guixSystem":
+			out.Values[i] = ec._FastfetchPackages_guixSystem(ctx, field, obj)
+		case "guixUser":
+			out.Values[i] = ec._FastfetchPackages_guixUser(ctx, field, obj)
+		case "guixHome":
+			out.Values[i] = ec._FastfetchPackages_guixHome(ctx, field, obj)
+		case "hpkgSystem":
+			out.Values[i] = ec._FastfetchPackages_hpkgSystem(ctx, field, obj)
+		case "hpkgUser":
+			out.Values[i] = ec._FastfetchPackages_hpkgUser(ctx, field, obj)
+		case "linglong":
+			out.Values[i] = ec._FastfetchPackages_linglong(ctx, field, obj)
+		case "mport":
+			out.Values[i] = ec._FastfetchPackages_mport(ctx, field, obj)
+		case "nixDefault":
+			out.Values[i] = ec._FastfetchPackages_nixDefault(ctx, field, obj)
+		case "nixSystem":
+			out.Values[i] = ec._FastfetchPackages_nixSystem(ctx, field, obj)
+		case "nixUser":
+			out.Values[i] = ec._FastfetchPackages_nixUser(ctx, field, obj)
+		case "opkg":
+			out.Values[i] = ec._FastfetchPackages_opkg(ctx, field, obj)
+		case "pacstall":
+			out.Values[i] = ec._FastfetchPackages_pacstall(ctx, field, obj)
+		case "paludis":
+			out.Values[i] = ec._FastfetchPackages_paludis(ctx, field, obj)
+		case "pisi":
+			out.Values[i] = ec._FastfetchPackages_pisi(ctx, field, obj)
+		case "pkg":
+			out.Values[i] = ec._FastfetchPackages_pkg(ctx, field, obj)
+		case "pkgtool":
+			out.Values[i] = ec._FastfetchPackages_pkgtool(ctx, field, obj)
+		case "pkgsrc":
+			out.Values[i] = ec._FastfetchPackages_pkgsrc(ctx, field, obj)
+		case "scoopUser":
+			out.Values[i] = ec._FastfetchPackages_scoopUser(ctx, field, obj)
+		case "scoopGlobal":
+			out.Values[i] = ec._FastfetchPackages_scoopGlobal(ctx, field, obj)
+		case "soar":
+			out.Values[i] = ec._FastfetchPackages_soar(ctx, field, obj)
+		case "sorcery":
+			out.Values[i] = ec._FastfetchPackages_sorcery(ctx, field, obj)
+		case "xbps":
+			out.Values[i] = ec._FastfetchPackages_xbps(ctx, field, obj)
+		case "pacmanBranch":
+			out.Values[i] = ec._FastfetchPackages_pacmanBranch(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchPowerAdapterImplementors = []string{"FastfetchPowerAdapter"}
+
+func (ec *executionContext) _FastfetchPowerAdapter(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchPowerAdapter) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchPowerAdapterImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchPowerAdapter")
+		case "description":
+			out.Values[i] = ec._FastfetchPowerAdapter_description(ctx, field, obj)
+		case "manufacturer":
+			out.Values[i] = ec._FastfetchPowerAdapter_manufacturer(ctx, field, obj)
+		case "modelName":
+			out.Values[i] = ec._FastfetchPowerAdapter_modelName(ctx, field, obj)
+		case "name":
+			out.Values[i] = ec._FastfetchPowerAdapter_name(ctx, field, obj)
+		case "serial":
+			out.Values[i] = ec._FastfetchPowerAdapter_serial(ctx, field, obj)
+		case "watts":
+			out.Values[i] = ec._FastfetchPowerAdapter_watts(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchResultImplementors = []string{"FastfetchResult"}
+
+func (ec *executionContext) _FastfetchResult(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchResult")
+		case "title":
+			out.Values[i] = ec._FastfetchResult_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "host":
+			out.Values[i] = ec._FastfetchResult_host(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kernel":
+			out.Values[i] = ec._FastfetchResult_kernel(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "os":
+			out.Values[i] = ec._FastfetchResult_os(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "uptime":
+			out.Values[i] = ec._FastfetchResult_uptime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "packages":
+			out.Values[i] = ec._FastfetchResult_packages(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "shell":
+			out.Values[i] = ec._FastfetchResult_shell(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "display":
+			out.Values[i] = ec._FastfetchResult_display(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "de":
+			out.Values[i] = ec._FastfetchResult_de(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "wm":
+			out.Values[i] = ec._FastfetchResult_wm(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "cursor":
+			out.Values[i] = ec._FastfetchResult_cursor(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "terminal":
+			out.Values[i] = ec._FastfetchResult_terminal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "terminalFont":
+			out.Values[i] = ec._FastfetchResult_terminalFont(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "font":
+			out.Values[i] = ec._FastfetchResult_font(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "cpu":
+			out.Values[i] = ec._FastfetchResult_cpu(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "gpu":
+			out.Values[i] = ec._FastfetchResult_gpu(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "memory":
+			out.Values[i] = ec._FastfetchResult_memory(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "swap":
+			out.Values[i] = ec._FastfetchResult_swap(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "disk":
+			out.Values[i] = ec._FastfetchResult_disk(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "localIp":
+			out.Values[i] = ec._FastfetchResult_localIp(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "battery":
+			out.Values[i] = ec._FastfetchResult_battery(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "powerAdapter":
+			out.Values[i] = ec._FastfetchResult_powerAdapter(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "locale":
+			out.Values[i] = ec._FastfetchResult_locale(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchShellImplementors = []string{"FastfetchShell"}
+
+func (ec *executionContext) _FastfetchShell(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchShell) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchShellImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchShell")
+		case "exe":
+			out.Values[i] = ec._FastfetchShell_exe(ctx, field, obj)
+		case "exeName":
+			out.Values[i] = ec._FastfetchShell_exeName(ctx, field, obj)
+		case "exePath":
+			out.Values[i] = ec._FastfetchShell_exePath(ctx, field, obj)
+		case "pid":
+			out.Values[i] = ec._FastfetchShell_pid(ctx, field, obj)
+		case "ppid":
+			out.Values[i] = ec._FastfetchShell_ppid(ctx, field, obj)
+		case "processName":
+			out.Values[i] = ec._FastfetchShell_processName(ctx, field, obj)
+		case "prettyName":
+			out.Values[i] = ec._FastfetchShell_prettyName(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchShell_version(ctx, field, obj)
+		case "tty":
+			out.Values[i] = ec._FastfetchShell_tty(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchStreamResultImplementors = []string{"FastfetchStreamResult"}
+
+func (ec *executionContext) _FastfetchStreamResult(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchStreamResult) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchStreamResultImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchStreamResult")
+		case "data":
+			out.Values[i] = ec._FastfetchStreamResult_data(ctx, field, obj)
+		case "message":
+			out.Values[i] = ec._FastfetchStreamResult_message(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchSwapImplementors = []string{"FastfetchSwap"}
+
+func (ec *executionContext) _FastfetchSwap(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchSwap) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchSwapImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchSwap")
+		case "name":
+			out.Values[i] = ec._FastfetchSwap_name(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._FastfetchSwap_used(ctx, field, obj)
+		case "total":
+			out.Values[i] = ec._FastfetchSwap_total(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchTerminalImplementors = []string{"FastfetchTerminal"}
+
+func (ec *executionContext) _FastfetchTerminal(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchTerminal) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchTerminalImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchTerminal")
+		case "processName":
+			out.Values[i] = ec._FastfetchTerminal_processName(ctx, field, obj)
+		case "exe":
+			out.Values[i] = ec._FastfetchTerminal_exe(ctx, field, obj)
+		case "exeName":
+			out.Values[i] = ec._FastfetchTerminal_exeName(ctx, field, obj)
+		case "exePath":
+			out.Values[i] = ec._FastfetchTerminal_exePath(ctx, field, obj)
+		case "pid":
+			out.Values[i] = ec._FastfetchTerminal_pid(ctx, field, obj)
+		case "ppid":
+			out.Values[i] = ec._FastfetchTerminal_ppid(ctx, field, obj)
+		case "prettyName":
+			out.Values[i] = ec._FastfetchTerminal_prettyName(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchTerminal_version(ctx, field, obj)
+		case "tty":
+			out.Values[i] = ec._FastfetchTerminal_tty(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchTerminalFontImplementors = []string{"FastfetchTerminalFont"}
+
+func (ec *executionContext) _FastfetchTerminalFont(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchTerminalFont) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchTerminalFontImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchTerminalFont")
+		case "font":
+			out.Values[i] = ec._FastfetchTerminalFont_font(ctx, field, obj)
+		case "fallback":
+			out.Values[i] = ec._FastfetchTerminalFont_fallback(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchTitleImplementors = []string{"FastfetchTitle"}
+
+func (ec *executionContext) _FastfetchTitle(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchTitle) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchTitleImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchTitle")
+		case "userName":
+			out.Values[i] = ec._FastfetchTitle_userName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "fullUserName":
+			out.Values[i] = ec._FastfetchTitle_fullUserName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "hostName":
+			out.Values[i] = ec._FastfetchTitle_hostName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "homeDir":
+			out.Values[i] = ec._FastfetchTitle_homeDir(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "exePath":
+			out.Values[i] = ec._FastfetchTitle_exePath(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "userShell":
+			out.Values[i] = ec._FastfetchTitle_userShell(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchUptimeImplementors = []string{"FastfetchUptime"}
+
+func (ec *executionContext) _FastfetchUptime(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchUptime) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchUptimeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchUptime")
+		case "uptime":
+			out.Values[i] = ec._FastfetchUptime_uptime(ctx, field, obj)
+		case "bootTime":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._FastfetchUptime_bootTime(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fastfetchWMImplementors = []string{"FastfetchWM"}
+
+func (ec *executionContext) _FastfetchWM(ctx context.Context, sel ast.SelectionSet, obj *models.FastfetchWM) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fastfetchWMImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FastfetchWM")
+		case "processName":
+			out.Values[i] = ec._FastfetchWM_processName(ctx, field, obj)
+		case "prettyName":
+			out.Values[i] = ec._FastfetchWM_prettyName(ctx, field, obj)
+		case "protocolName":
+			out.Values[i] = ec._FastfetchWM_protocolName(ctx, field, obj)
+		case "pluginName":
+			out.Values[i] = ec._FastfetchWM_pluginName(ctx, field, obj)
+		case "version":
+			out.Values[i] = ec._FastfetchWM_version(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -6109,6 +19861,126 @@ func (ec *executionContext) _FiveMinute(ctx context.Context, sel ast.SelectionSe
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fontImplementors = []string{"Font"}
+
+func (ec *executionContext) _Font(ctx context.Context, sel ast.SelectionSet, obj *models.Font) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fontImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Font")
+		case "name":
+			out.Values[i] = ec._Font_name(ctx, field, obj)
+		case "size":
+			out.Values[i] = ec._Font_size(ctx, field, obj)
+		case "styles":
+			out.Values[i] = ec._Font_styles(ctx, field, obj)
+		case "pretty":
+			out.Values[i] = ec._Font_pretty(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var frequencyImplementors = []string{"Frequency"}
+
+func (ec *executionContext) _Frequency(ctx context.Context, sel ast.SelectionSet, obj *models.Frequency) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, frequencyImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Frequency")
+		case "base":
+			out.Values[i] = ec._Frequency_base(ctx, field, obj)
+		case "max":
+			out.Values[i] = ec._Frequency_max(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var gpuMemoryImplementors = []string{"GpuMemory"}
+
+func (ec *executionContext) _GpuMemory(ctx context.Context, sel ast.SelectionSet, obj *models.GpuMemory) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, gpuMemoryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("GpuMemory")
+		case "dedicated":
+			out.Values[i] = ec._GpuMemory_dedicated(ctx, field, obj)
+		case "shared":
+			out.Values[i] = ec._GpuMemory_shared(ctx, field, obj)
+		case "type":
+			out.Values[i] = ec._GpuMemory_type(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -6247,6 +20119,44 @@ func (ec *executionContext) _InterfaceResult(ctx context.Context, sel ast.Select
 	return out
 }
 
+var manufactureDateImplementors = []string{"ManufactureDate"}
+
+func (ec *executionContext) _ManufactureDate(ctx context.Context, sel ast.SelectionSet, obj *models.ManufactureDate) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, manufactureDateImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ManufactureDate")
+		case "year":
+			out.Values[i] = ec._ManufactureDate_year(ctx, field, obj)
+		case "week":
+			out.Values[i] = ec._ManufactureDate_week(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -6337,6 +20247,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "fastfetch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_fastfetch(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "vnstat":
 			field := field
 
@@ -6390,6 +20322,122 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 	return out
 }
 
+var resolutionImplementors = []string{"Resolution"}
+
+func (ec *executionContext) _Resolution(ctx context.Context, sel ast.SelectionSet, obj *models.Resolution) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, resolutionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Resolution")
+		case "width":
+			out.Values[i] = ec._Resolution_width(ctx, field, obj)
+		case "height":
+			out.Values[i] = ec._Resolution_height(ctx, field, obj)
+		case "refreshRate":
+			out.Values[i] = ec._Resolution_refreshRate(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var sharedImplementors = []string{"Shared"}
+
+func (ec *executionContext) _Shared(ctx context.Context, sel ast.SelectionSet, obj *models.Shared) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, sharedImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Shared")
+		case "total":
+			out.Values[i] = ec._Shared_total(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._Shared_used(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var sizeImplementors = []string{"Size"}
+
+func (ec *executionContext) _Size(ctx context.Context, sel ast.SelectionSet, obj *models.Size) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, sizeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Size")
+		case "width":
+			out.Values[i] = ec._Size_width(ctx, field, obj)
+		case "height":
+			out.Values[i] = ec._Size_height(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var subscriptionImplementors = []string{"Subscription"}
 
 func (ec *executionContext) _Subscription(ctx context.Context, sel ast.SelectionSet) func(ctx context.Context) graphql.Marshaler {
@@ -6403,6 +20451,8 @@ func (ec *executionContext) _Subscription(ctx context.Context, sel ast.Selection
 	}
 
 	switch fields[0].Name {
+	case "fastfetch":
+		return ec._Subscription_fastfetch(ctx, fields[0])
 	case "vnstat":
 		return ec._Subscription_vnstat(ctx, fields[0])
 	default:
@@ -6593,6 +20643,48 @@ func (ec *executionContext) _Updated(ctx context.Context, sel ast.SelectionSet, 
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var usageImplementors = []string{"Usage"}
+
+func (ec *executionContext) _Usage(ctx context.Context, sel ast.SelectionSet, obj *models.Usage) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, usageImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Usage")
+		case "available":
+			out.Values[i] = ec._Usage_available(ctx, field, obj)
+		case "free":
+			out.Values[i] = ec._Usage_free(ctx, field, obj)
+		case "total":
+			out.Values[i] = ec._Usage_total(ctx, field, obj)
+		case "used":
+			out.Values[i] = ec._Usage_used(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -7108,19 +21200,19 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) marshalNCreated2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐCreated(ctx context.Context, sel ast.SelectionSet, v models.Created) graphql.Marshaler {
+func (ec *executionContext) marshalNCreated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐCreated(ctx context.Context, sel ast.SelectionSet, v models.Created) graphql.Marshaler {
 	return ec._Created(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNDate2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDate(ctx context.Context, sel ast.SelectionSet, v models.Date) graphql.Marshaler {
+func (ec *executionContext) marshalNDate2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDate(ctx context.Context, sel ast.SelectionSet, v models.Date) graphql.Marshaler {
 	return ec._Date(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNDay2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDay(ctx context.Context, sel ast.SelectionSet, v models.Day) graphql.Marshaler {
+func (ec *executionContext) marshalNDay2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDay(ctx context.Context, sel ast.SelectionSet, v models.Day) graphql.Marshaler {
 	return ec._Day(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDayᚄ(ctx context.Context, sel ast.SelectionSet, v []models.Day) graphql.Marshaler {
+func (ec *executionContext) marshalNDay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDayᚄ(ctx context.Context, sel ast.SelectionSet, v []models.Day) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -7144,7 +21236,7 @@ func (ec *executionContext) marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmode
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNDay2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐDay(ctx, sel, v[i])
+			ret[i] = ec.marshalNDay2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDay(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -7164,15 +21256,15 @@ func (ec *executionContext) marshalNDay2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmode
 	return ret
 }
 
-func (ec *executionContext) marshalNEstimatedTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐEstimatedTraffic(ctx context.Context, sel ast.SelectionSet, v models.EstimatedTraffic) graphql.Marshaler {
+func (ec *executionContext) marshalNEstimatedTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐEstimatedTraffic(ctx context.Context, sel ast.SelectionSet, v models.EstimatedTraffic) graphql.Marshaler {
 	return ec._EstimatedTraffic(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNFiveMinute2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐFiveMinute(ctx context.Context, sel ast.SelectionSet, v models.FiveMinute) graphql.Marshaler {
-	return ec._FiveMinute(ctx, sel, &v)
+func (ec *executionContext) marshalNFastfetchBattery2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchBattery(ctx context.Context, sel ast.SelectionSet, v models.FastfetchBattery) graphql.Marshaler {
+	return ec._FastfetchBattery(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNFiveMinute2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐFiveMinuteᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FiveMinute) graphql.Marshaler {
+func (ec *executionContext) marshalNFastfetchBattery2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchBatteryᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchBattery) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -7196,7 +21288,436 @@ func (ec *executionContext) marshalNFiveMinute2ᚕgitlabᚗcomᚋariefsnᚋvnsee
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNFiveMinute2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐFiveMinute(ctx, sel, v[i])
+			ret[i] = ec.marshalNFastfetchBattery2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchBattery(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchCPU2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchCPU(ctx context.Context, sel ast.SelectionSet, v models.FastfetchCPU) graphql.Marshaler {
+	return ec._FastfetchCPU(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchCursor2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchCursor(ctx context.Context, sel ast.SelectionSet, v models.FastfetchCursor) graphql.Marshaler {
+	return ec._FastfetchCursor(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchDE2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDE(ctx context.Context, sel ast.SelectionSet, v models.FastfetchDE) graphql.Marshaler {
+	return ec._FastfetchDE(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchDisk2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisk(ctx context.Context, sel ast.SelectionSet, v models.FastfetchDisk) graphql.Marshaler {
+	return ec._FastfetchDisk(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchDisk2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDiskᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchDisk) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchDisk2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisk(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchDisplay2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisplay(ctx context.Context, sel ast.SelectionSet, v models.FastfetchDisplay) graphql.Marshaler {
+	return ec._FastfetchDisplay(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchDisplay2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisplayᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchDisplay) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchDisplay2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchDisplay(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchFont(ctx context.Context, sel ast.SelectionSet, v models.FastfetchFont) graphql.Marshaler {
+	return ec._FastfetchFont(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchGPU2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchGPU(ctx context.Context, sel ast.SelectionSet, v models.FastfetchGPU) graphql.Marshaler {
+	return ec._FastfetchGPU(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchGPU2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchGPUᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchGPU) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchGPU2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchGPU(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchHost2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchHost(ctx context.Context, sel ast.SelectionSet, v models.FastfetchHost) graphql.Marshaler {
+	return ec._FastfetchHost(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchKernel2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchKernel(ctx context.Context, sel ast.SelectionSet, v models.FastfetchKernel) graphql.Marshaler {
+	return ec._FastfetchKernel(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchLocalIP2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchLocalIP(ctx context.Context, sel ast.SelectionSet, v models.FastfetchLocalIP) graphql.Marshaler {
+	return ec._FastfetchLocalIP(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchLocalIP2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchLocalIPᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchLocalIP) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchLocalIP2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchLocalIP(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchMemory2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchMemory(ctx context.Context, sel ast.SelectionSet, v models.FastfetchMemory) graphql.Marshaler {
+	return ec._FastfetchMemory(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchOS2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchOS(ctx context.Context, sel ast.SelectionSet, v models.FastfetchOS) graphql.Marshaler {
+	return ec._FastfetchOS(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchPackages2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPackages(ctx context.Context, sel ast.SelectionSet, v models.FastfetchPackages) graphql.Marshaler {
+	return ec._FastfetchPackages(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchPowerAdapter2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPowerAdapter(ctx context.Context, sel ast.SelectionSet, v models.FastfetchPowerAdapter) graphql.Marshaler {
+	return ec._FastfetchPowerAdapter(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchPowerAdapter2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPowerAdapterᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchPowerAdapter) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchPowerAdapter2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchPowerAdapter(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchResult(ctx context.Context, sel ast.SelectionSet, v models.FastfetchResult) graphql.Marshaler {
+	return ec._FastfetchResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchResult(ctx context.Context, sel ast.SelectionSet, v *models.FastfetchResult) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FastfetchResult(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNFastfetchShell2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchShell(ctx context.Context, sel ast.SelectionSet, v models.FastfetchShell) graphql.Marshaler {
+	return ec._FastfetchShell(ctx, sel, &v)
+}
+
+func (ec *executionContext) unmarshalNFastfetchStreamInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchStreamInput(ctx context.Context, v interface{}) (models.FastfetchStreamInput, error) {
+	res, err := ec.unmarshalInputFastfetchStreamInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNFastfetchStreamResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchStreamResult(ctx context.Context, sel ast.SelectionSet, v models.FastfetchStreamResult) graphql.Marshaler {
+	return ec._FastfetchStreamResult(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchStreamResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchStreamResult(ctx context.Context, sel ast.SelectionSet, v *models.FastfetchStreamResult) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FastfetchStreamResult(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNFastfetchSwap2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchSwap(ctx context.Context, sel ast.SelectionSet, v models.FastfetchSwap) graphql.Marshaler {
+	return ec._FastfetchSwap(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchSwap2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchSwapᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FastfetchSwap) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFastfetchSwap2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchSwap(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNFastfetchTerminal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTerminal(ctx context.Context, sel ast.SelectionSet, v models.FastfetchTerminal) graphql.Marshaler {
+	return ec._FastfetchTerminal(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchTerminalFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTerminalFont(ctx context.Context, sel ast.SelectionSet, v models.FastfetchTerminalFont) graphql.Marshaler {
+	return ec._FastfetchTerminalFont(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchTitle2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchTitle(ctx context.Context, sel ast.SelectionSet, v models.FastfetchTitle) graphql.Marshaler {
+	return ec._FastfetchTitle(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchUptime2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchUptime(ctx context.Context, sel ast.SelectionSet, v models.FastfetchUptime) graphql.Marshaler {
+	return ec._FastfetchUptime(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFastfetchWM2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchWM(ctx context.Context, sel ast.SelectionSet, v models.FastfetchWM) graphql.Marshaler {
+	return ec._FastfetchWM(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFiveMinute2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFiveMinute(ctx context.Context, sel ast.SelectionSet, v models.FiveMinute) graphql.Marshaler {
+	return ec._FiveMinute(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFiveMinute2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFiveMinuteᚄ(ctx context.Context, sel ast.SelectionSet, v []models.FiveMinute) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNFiveMinute2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFiveMinute(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -7246,11 +21767,11 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) marshalNInterface2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterface(ctx context.Context, sel ast.SelectionSet, v models.Interface) graphql.Marshaler {
+func (ec *executionContext) marshalNInterface2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterface(ctx context.Context, sel ast.SelectionSet, v models.Interface) graphql.Marshaler {
 	return ec._Interface(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNInterface2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceᚄ(ctx context.Context, sel ast.SelectionSet, v []models.Interface) graphql.Marshaler {
+func (ec *executionContext) marshalNInterface2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceᚄ(ctx context.Context, sel ast.SelectionSet, v []models.Interface) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -7274,7 +21795,7 @@ func (ec *executionContext) marshalNInterface2ᚕgitlabᚗcomᚋariefsnᚋvnsee�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNInterface2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterface(ctx, sel, v[i])
+			ret[i] = ec.marshalNInterface2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterface(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -7294,11 +21815,11 @@ func (ec *executionContext) marshalNInterface2ᚕgitlabᚗcomᚋariefsnᚋvnsee�
 	return ret
 }
 
-func (ec *executionContext) marshalNInterfaceResult2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceResult(ctx context.Context, sel ast.SelectionSet, v models.InterfaceResult) graphql.Marshaler {
+func (ec *executionContext) marshalNInterfaceResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceResult(ctx context.Context, sel ast.SelectionSet, v models.InterfaceResult) graphql.Marshaler {
 	return ec._InterfaceResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNInterfaceResult2ᚕgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceResultᚄ(ctx context.Context, sel ast.SelectionSet, v []models.InterfaceResult) graphql.Marshaler {
+func (ec *executionContext) marshalNInterfaceResult2ᚕgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceResultᚄ(ctx context.Context, sel ast.SelectionSet, v []models.InterfaceResult) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -7322,7 +21843,7 @@ func (ec *executionContext) marshalNInterfaceResult2ᚕgitlabᚗcomᚋariefsnᚋ
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNInterfaceResult2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐInterfaceResult(ctx, sel, v[i])
+			ret[i] = ec.marshalNInterfaceResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐInterfaceResult(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -7342,13 +21863,13 @@ func (ec *executionContext) marshalNInterfaceResult2ᚕgitlabᚗcomᚋariefsnᚋ
 	return ret
 }
 
-func (ec *executionContext) unmarshalNPeriod2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐPeriod(ctx context.Context, v interface{}) (models.Period, error) {
+func (ec *executionContext) unmarshalNPeriod2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐPeriod(ctx context.Context, v interface{}) (models.Period, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := models.Period(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNPeriod2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐPeriod(ctx context.Context, sel ast.SelectionSet, v models.Period) graphql.Marshaler {
+func (ec *executionContext) marshalNPeriod2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐPeriod(ctx context.Context, sel ast.SelectionSet, v models.Period) graphql.Marshaler {
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -7405,32 +21926,68 @@ func (ec *executionContext) marshalNString2ᚕstringᚄ(ctx context.Context, sel
 	return ret
 }
 
-func (ec *executionContext) marshalNTimeData2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTimeData(ctx context.Context, sel ast.SelectionSet, v models.TimeData) graphql.Marshaler {
+func (ec *executionContext) unmarshalNTime2timeᚐTime(ctx context.Context, v interface{}) (time.Time, error) {
+	res, err := graphql.UnmarshalTime(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTime2timeᚐTime(ctx context.Context, sel ast.SelectionSet, v time.Time) graphql.Marshaler {
+	res := graphql.MarshalTime(v)
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNTime2ᚖtimeᚐTime(ctx context.Context, v interface{}) (*time.Time, error) {
+	res, err := graphql.UnmarshalTime(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTime2ᚖtimeᚐTime(ctx context.Context, sel ast.SelectionSet, v *time.Time) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	res := graphql.MarshalTime(*v)
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return res
+}
+
+func (ec *executionContext) marshalNTimeData2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTimeData(ctx context.Context, sel ast.SelectionSet, v models.TimeData) graphql.Marshaler {
 	return ec._TimeData(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTotal2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTotal(ctx context.Context, sel ast.SelectionSet, v models.Total) graphql.Marshaler {
+func (ec *executionContext) marshalNTotal2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTotal(ctx context.Context, sel ast.SelectionSet, v models.Total) graphql.Marshaler {
 	return ec._Total(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNTraffic2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTraffic(ctx context.Context, sel ast.SelectionSet, v models.Traffic) graphql.Marshaler {
+func (ec *executionContext) marshalNTraffic2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTraffic(ctx context.Context, sel ast.SelectionSet, v models.Traffic) graphql.Marshaler {
 	return ec._Traffic(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNUpdated2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐUpdated(ctx context.Context, sel ast.SelectionSet, v models.Updated) graphql.Marshaler {
+func (ec *executionContext) marshalNUpdated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐUpdated(ctx context.Context, sel ast.SelectionSet, v models.Updated) graphql.Marshaler {
 	return ec._Updated(ctx, sel, &v)
 }
 
-func (ec *executionContext) unmarshalNVnstatInput2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatInput(ctx context.Context, v interface{}) (models.VnstatInput, error) {
+func (ec *executionContext) unmarshalNVnstatInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatInput(ctx context.Context, v interface{}) (models.VnstatInput, error) {
 	res, err := ec.unmarshalInputVnstatInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNVnstatResult2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v models.VnstatResult) graphql.Marshaler {
+func (ec *executionContext) marshalNVnstatResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v models.VnstatResult) graphql.Marshaler {
 	return ec._VnstatResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNVnstatResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatResult) graphql.Marshaler {
+func (ec *executionContext) marshalNVnstatResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatResult) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -7440,16 +21997,16 @@ func (ec *executionContext) marshalNVnstatResult2ᚖgitlabᚗcomᚋariefsnᚋvns
 	return ec._VnstatResult(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalNVnstatStreamInput2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatStreamInput(ctx context.Context, v interface{}) (models.VnstatStreamInput, error) {
+func (ec *executionContext) unmarshalNVnstatStreamInput2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatStreamInput(ctx context.Context, v interface{}) (models.VnstatStreamInput, error) {
 	res, err := ec.unmarshalInputVnstatStreamInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNVnstatStreamResult2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatStreamResult(ctx context.Context, sel ast.SelectionSet, v models.VnstatStreamResult) graphql.Marshaler {
+func (ec *executionContext) marshalNVnstatStreamResult2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatStreamResult(ctx context.Context, sel ast.SelectionSet, v models.VnstatStreamResult) graphql.Marshaler {
 	return ec._VnstatStreamResult(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNVnstatStreamResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatStreamResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatStreamResult) graphql.Marshaler {
+func (ec *executionContext) marshalNVnstatStreamResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatStreamResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatStreamResult) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -7738,6 +22295,71 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
+func (ec *executionContext) marshalOCoreInfo2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐCoreInfo(ctx context.Context, sel ast.SelectionSet, v models.CoreInfo) graphql.Marshaler {
+	return ec._CoreInfo(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalODedicated2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDedicated(ctx context.Context, sel ast.SelectionSet, v models.Dedicated) graphql.Marshaler {
+	return ec._Dedicated(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalODefaultRoute2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDefaultRoute(ctx context.Context, sel ast.SelectionSet, v models.DefaultRoute) graphql.Marshaler {
+	return ec._DefaultRoute(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalODiskFiles2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐDiskFiles(ctx context.Context, sel ast.SelectionSet, v models.DiskFiles) graphql.Marshaler {
+	return ec._DiskFiles(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOFallback2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFallback(ctx context.Context, sel ast.SelectionSet, v models.Fallback) graphql.Marshaler {
+	return ec._Fallback(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOFastfetchResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFastfetchResult(ctx context.Context, sel ast.SelectionSet, v *models.FastfetchResult) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._FastfetchResult(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOFloat2float64(ctx context.Context, v interface{}) (float64, error) {
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFloat2float64(ctx context.Context, sel ast.SelectionSet, v float64) graphql.Marshaler {
+	res := graphql.MarshalFloatContext(v)
+	return graphql.WrapContextMarshaler(ctx, res)
+}
+
+func (ec *executionContext) unmarshalOFloat2ᚖfloat64(ctx context.Context, v interface{}) (*float64, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel ast.SelectionSet, v *float64) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalFloatContext(*v)
+	return graphql.WrapContextMarshaler(ctx, res)
+}
+
+func (ec *executionContext) marshalOFont2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFont(ctx context.Context, sel ast.SelectionSet, v models.Font) graphql.Marshaler {
+	return ec._Font(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOFrequency2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐFrequency(ctx context.Context, sel ast.SelectionSet, v models.Frequency) graphql.Marshaler {
+	return ec._Frequency(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOGpuMemory2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐGpuMemory(ctx context.Context, sel ast.SelectionSet, v models.GpuMemory) graphql.Marshaler {
+	return ec._GpuMemory(ctx, sel, &v)
+}
+
 func (ec *executionContext) unmarshalOInt2int(ctx context.Context, v interface{}) (int, error) {
 	res, err := graphql.UnmarshalInt(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -7748,6 +22370,67 @@ func (ec *executionContext) marshalOInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
+func (ec *executionContext) unmarshalOInt2int64(ctx context.Context, v interface{}) (int64, error) {
+	res, err := graphql.UnmarshalInt64(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2int64(ctx context.Context, sel ast.SelectionSet, v int64) graphql.Marshaler {
+	res := graphql.MarshalInt64(v)
+	return res
+}
+
+func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v interface{}) (*int, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.SelectionSet, v *int) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalInt(*v)
+	return res
+}
+
+func (ec *executionContext) unmarshalOInt2ᚖint64(ctx context.Context, v interface{}) (*int64, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt64(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2ᚖint64(ctx context.Context, sel ast.SelectionSet, v *int64) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalInt64(*v)
+	return res
+}
+
+func (ec *executionContext) marshalOManufactureDate2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐManufactureDate(ctx context.Context, sel ast.SelectionSet, v *models.ManufactureDate) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._ManufactureDate(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOResolution2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐResolution(ctx context.Context, sel ast.SelectionSet, v models.Resolution) graphql.Marshaler {
+	return ec._Resolution(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOShared2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐShared(ctx context.Context, sel ast.SelectionSet, v models.Shared) graphql.Marshaler {
+	return ec._Shared(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOSize2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐSize(ctx context.Context, sel ast.SelectionSet, v models.Size) graphql.Marshaler {
+	return ec._Size(ctx, sel, &v)
+}
+
 func (ec *executionContext) unmarshalOString2string(ctx context.Context, v interface{}) (string, error) {
 	res, err := graphql.UnmarshalString(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -7756,6 +22439,38 @@ func (ec *executionContext) unmarshalOString2string(ctx context.Context, v inter
 func (ec *executionContext) marshalOString2string(ctx context.Context, sel ast.SelectionSet, v string) graphql.Marshaler {
 	res := graphql.MarshalString(v)
 	return res
+}
+
+func (ec *executionContext) unmarshalOString2ᚕstring(ctx context.Context, v interface{}) ([]string, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []interface{}
+	if v != nil {
+		vSlice = graphql.CoerceList(v)
+	}
+	var err error
+	res := make([]string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalOString2string(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOString2ᚕstring(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalOString2string(ctx, sel, v[i])
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOString2ᚕstringᚄ(ctx context.Context, v interface{}) ([]string, error) {
@@ -7796,6 +22511,38 @@ func (ec *executionContext) marshalOString2ᚕstringᚄ(ctx context.Context, sel
 	return ret
 }
 
+func (ec *executionContext) unmarshalOString2ᚕᚖstring(ctx context.Context, v interface{}) ([]*string, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var vSlice []interface{}
+	if v != nil {
+		vSlice = graphql.CoerceList(v)
+	}
+	var err error
+	res := make([]*string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalOString2ᚖstring(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOString2ᚕᚖstring(ctx context.Context, sel ast.SelectionSet, v []*string) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalOString2ᚖstring(ctx, sel, v[i])
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v interface{}) (*string, error) {
 	if v == nil {
 		return nil, nil
@@ -7812,11 +22559,31 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	return res
 }
 
-func (ec *executionContext) marshalOTimeData2gitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐTimeData(ctx context.Context, sel ast.SelectionSet, v models.TimeData) graphql.Marshaler {
+func (ec *executionContext) unmarshalOTime2ᚖtimeᚐTime(ctx context.Context, v interface{}) (*time.Time, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalTime(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTime2ᚖtimeᚐTime(ctx context.Context, sel ast.SelectionSet, v *time.Time) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalTime(*v)
+	return res
+}
+
+func (ec *executionContext) marshalOTimeData2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐTimeData(ctx context.Context, sel ast.SelectionSet, v models.TimeData) graphql.Marshaler {
 	return ec._TimeData(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalOVnstatResult2ᚖgitlabᚗcomᚋariefsnᚋvnseeᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatResult) graphql.Marshaler {
+func (ec *executionContext) marshalOUsage2githubᚗcomᚋariefsnᚋvpsᚋmodelsᚐUsage(ctx context.Context, sel ast.SelectionSet, v models.Usage) graphql.Marshaler {
+	return ec._Usage(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalOVnstatResult2ᚖgithubᚗcomᚋariefsnᚋvpsᚋmodelsᚐVnstatResult(ctx context.Context, sel ast.SelectionSet, v *models.VnstatResult) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

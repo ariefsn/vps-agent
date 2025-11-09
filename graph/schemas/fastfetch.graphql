@@ -1,0 +1,364 @@
+type FastfetchResult {
+  title: FastfetchTitle!
+  host: FastfetchHost!
+  kernel: FastfetchKernel!
+  os: FastfetchOS!
+  uptime: FastfetchUptime!
+  packages: FastfetchPackages!
+  shell: FastfetchShell!
+  display: [FastfetchDisplay!]!
+  de: FastfetchDE!
+  wm: FastfetchWM!
+  cursor: FastfetchCursor!
+  terminal: FastfetchTerminal!
+  terminalFont: FastfetchTerminalFont!
+  font: FastfetchFont!
+  cpu: FastfetchCPU!
+  gpu: [FastfetchGPU!]!
+  memory: FastfetchMemory!
+  swap: [FastfetchSwap!]!
+  disk: [FastfetchDisk!]!
+  localIp: [FastfetchLocalIP!]!
+  battery: [FastfetchBattery!]!
+  powerAdapter: [FastfetchPowerAdapter!]!
+  locale: String
+}
+
+# === Basic Types ===
+
+type FastfetchTitle {
+  userName: String!
+  fullUserName: String!
+  hostName: String!
+  homeDir: String!
+  exePath: String!
+  userShell: String!
+}
+
+type FastfetchOS {
+  buildID: String
+  codename: String
+  id: String
+  idLike: String
+  name: String
+  prettyName: String
+  variant: String
+  variantID: String
+  version: String
+  versionID: String
+}
+
+type FastfetchHost {
+  family: String
+  name: String
+  version: String
+  sku: String
+  vendor: String
+  serial: String
+  uuid: String
+}
+
+type FastfetchKernel {
+  architecture: String
+  name: String
+  release: String
+  version: String
+  displayVersion: String
+  pageSize: Int
+}
+
+type FastfetchUptime {
+  uptime: Int
+  bootTime: Time!
+}
+
+# === Package / Shell / Display ===
+
+type FastfetchPackages {
+  all: Int
+  brew: Int
+  brewCask: Int
+  macports: Int
+  dpkg: Int
+  pacman: Int
+  rpm: Int
+  snap: Int
+  winget: Int
+  amSystem: Int
+  amUser: Int
+  apk: Int
+  choco: Int
+  emerge: Int
+  eopkg: Int
+  flatpakSystem: Int
+  flatpakUser: Int
+  guixSystem: Int
+  guixUser: Int
+  guixHome: Int
+  hpkgSystem: Int
+  hpkgUser: Int
+  linglong: Int
+  mport: Int
+  nixDefault: Int
+  nixSystem: Int
+  nixUser: Int
+  opkg: Int
+  pacstall: Int
+  paludis: Int
+  pisi: Int
+  pkg: Int
+  pkgtool: Int
+  pkgsrc: Int
+  scoopUser: Int
+  scoopGlobal: Int
+  soar: Int
+  sorcery: Int
+  xbps: Int
+  pacmanBranch: String
+}
+
+type FastfetchShell {
+  exe: String
+  exeName: String
+  exePath: String
+  pid: Int
+  ppid: Int
+  processName: String
+  prettyName: String
+  version: String
+  tty: Int
+}
+
+type FastfetchDisplay {
+  id: Int
+  name: String
+  primary: Boolean
+  output: Resolution
+  scaled: Resolution
+  preferred: Resolution
+  physical: Size
+  rotation: Int
+  bitDepth: Int
+  hdrStatus: String
+  type: String
+  manufactureDate: ManufactureDate
+  serial: Int
+  platformApi: String
+}
+
+type Resolution {
+  width: Int
+  height: Int
+  refreshRate: Float
+}
+
+type Size {
+  width: Int
+  height: Int
+}
+
+type ManufactureDate {
+  year: Int
+  week: Int
+}
+
+type FastfetchDE {
+  processName: String
+  prettyName: String
+  version: String
+}
+
+type FastfetchWM {
+  processName: String
+  prettyName: String
+  protocolName: String
+  pluginName: String
+  version: String
+}
+
+type FastfetchCursor {
+  theme: String
+  size: String
+}
+
+# === Terminal / Font ===
+
+type FastfetchTerminal {
+  processName: String
+  exe: String
+  exeName: String
+  exePath: String
+  pid: Int
+  ppid: Int
+  prettyName: String
+  version: String
+  tty: String
+}
+
+type FastfetchTerminalFont {
+  font: Font
+  fallback: Fallback
+}
+
+type Font {
+  name: String
+  size: String
+  styles: [String]
+  pretty: String
+}
+
+type Fallback {
+  name: String
+  size: String
+  styles: [String]
+  pretty: String
+}
+
+type FastfetchFont {
+  display: String
+  fonts: [String]
+}
+
+# === CPU / GPU ===
+
+type FastfetchCPU {
+  cpu: String
+  vendor: String
+  packages: Int
+  cores: CoreInfo
+  frequency: Frequency
+  coreTypes: [String]
+  temperature: Float
+  march: String
+}
+
+type CoreInfo {
+  physical: Int
+  logical: Int
+  online: Int
+}
+
+type Frequency {
+  base: Int
+  max: Int
+}
+
+type FastfetchGPU {
+  index: Int
+  coreCount: Int
+  coreUsage: Float
+  memory: GpuMemory
+  driver: String
+  name: String
+  temperature: Float
+  type: String
+  vendor: String
+  platformApi: String
+  frequency: Int
+  deviceId: Int
+}
+
+type Dedicated {
+  total: Int
+  used: Int
+}
+
+type Shared {
+  total: Int
+  used: Int
+}
+
+type GpuMemory {
+  dedicated: Dedicated
+  shared: Shared
+  type: String
+}
+
+# === Memory / Disk / Swap ===
+
+type FastfetchMemory {
+  total: Int
+  used: Int
+}
+
+type FastfetchSwap {
+  name: String
+  used: Int
+  total: Int
+}
+
+type FastfetchDisk {
+  bytes: Usage
+  files: DiskFiles
+  filesystem: String
+  mountpoint: String
+  mountFrom: String
+  name: String
+  volumeType: [String]
+  createTime: Time
+}
+
+type Usage {
+  available: Int
+  free: Int
+  total: Int
+  used: Int
+}
+
+type DiskFiles {
+  total: Int
+  used: Int
+}
+
+# === Network / Power ===
+
+type FastfetchLocalIP {
+  name: String
+  defaultRoute: DefaultRoute
+  ipv4: String
+}
+
+type DefaultRoute {
+  ipv4: Boolean
+}
+
+type FastfetchBattery {
+  capacity: Float
+  manufacturer: String
+  manufactureDate: String
+  modelName: String
+  status: String
+  technology: String
+  serial: String
+  temperature: Float
+  cycleCount: Int
+  timeRemaining: Int
+}
+
+type FastfetchPowerAdapter {
+  description: String
+  manufacturer: String
+  modelName: String
+  name: String
+  serial: String
+  watts: Int
+}
+
+# === Input / Streaming Support ===
+
+input FastfetchStreamInput {
+  interval: Int!
+}
+
+type FastfetchStreamResult {
+  data: FastfetchResult
+  message: String
+}
+
+extend type Subscription {
+  fastfetch(input: FastfetchStreamInput!): FastfetchStreamResult! @protected
+}
+
+extend type Query {
+  fastfetch: FastfetchResult! @protected
+}
